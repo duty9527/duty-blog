@@ -1,0 +1,435 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface Props {
+  slug: string;
+}
+
+interface TraceSource {
+  title: string;
+  url: string;
+  via?: string;
+}
+
+interface TraceReview {
+  summary?: string;
+  blindSpots?: string[];
+  counterArguments?: string[];
+  concreteAdditions?: string[];
+  factualChecks?: string[];
+}
+
+interface TraceStep {
+  stage: string;
+  title: string;
+  timestamp?: string;
+  modelSpec?: string;
+  modelName?: string;
+  thinkingLevel?: string;
+  round?: number;
+  thinking?: string;
+  summary?: string;
+  decision?: { requestRoundtable?: boolean; reason?: string };
+  queries?: string[];
+  sources?: TraceSource[];
+  review?: TraceReview;
+  userPromptPreview?: string;
+}
+
+interface BlogProcessTrace {
+  version: number;
+  slug: string;
+  title: string;
+  mode: 'autonomous' | 'chat';
+  collaborationMode: 'auto' | 'roundtable' | 'single';
+  roundtableRequested: boolean;
+  roundtableReason?: string;
+  createdAt: string;
+  leadModel?: { spec: string; name: string };
+  collaborators?: Array<{ spec: string; name: string; role: 'lead' | 'reviewer' }>;
+  researchEngines?: string[];
+  researchSourceCount?: number;
+  steps?: TraceStep[];
+}
+
+const { slug } = Astro.props;
+const safeSlug = slug.replace(/[^a-zA-Z0-9._-]/g, '');
+const tracePath = path.resolve(process.cwd(), 'src/content/blog-traces', `${safeSlug}.json`);
+
+let trace: BlogProcessTrace | null = null;
+if (safeSlug && fs.existsSync(tracePath)) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(tracePath, 'utf8'));
+    if (parsed && typeof parsed === 'object' && Array.isArray(parsed.steps)) {
+      trace = parsed as BlogProcessTrace;
+    }
+  } catch {
+    trace = null;
+  }
+}
+
+const STAGE_BADGE: Record<string, string> = {
+  boss_discussion: 'BOSS_CHAT',
+  boss_peer_consult: 'PEER_CONSULT',
+  plan: 'PLAN',
+  research: 'RESEARCH',
+  draft: 'DRAFT',
+  roundtable_review: 'ROUNDTABLE_REVIEW',
+  roundtable_synthesize: 'SYNTHESIZE',
+};
+
+const isSafeUrl = (u: string) => /^https?:\/\//i.test(String(u || '').trim());
+const reviewers = (trace?.collaborators || []).filter(c => c.role === 'reviewer');
+---
+
+{
+  trace && trace.steps && trace.steps.length > 0 && (
+    <section class="agent-trace-wrap" aria-label="Agent 思考与讨论全链路">
+      <div class="agent-trace-cmd">$ cat ./traces/{safeSlug}.json</div>
+
+      <details class="agent-trace-root">
+        <summary class="agent-trace-summary">
+          <span class="agent-trace-summary-title">
+            ▶ 完整思维链、联网调研与协作讨论链路（共 {trace.steps.length} 个阶段）
+          </span>
+          <span class="agent-trace-badges">
+            <span class="trace-pill">
+              {trace.roundtableRequested || reviewers.length > 0 ? '多模型圆桌协作' : '单模型独立推演'}
+            </span>
+            {trace.leadModel && (
+              <span class="trace-pill">主笔: {trace.leadModel.name}</span>
+            )}
+            {reviewers.length > 0 && (
+              <span class="trace-pill">
+                讨论: {reviewers.map(c => c.name).join(' / ')}
+              </span>
+            )}
+            {typeof trace.researchSourceCount === 'number' && trace.researchSourceCount > 0 && (
+              <span class="trace-pill">调研来源: {trace.researchSourceCount}</span>
+            )}
+          </span>
+        </summary>
+
+        <div class="agent-trace-body">
+          {trace.roundtableReason && (
+            <div class="trace-meta-note">
+              <strong>圆桌触发判定：</strong>
+              <span>{trace.roundtableRequested ? '已申请并开启圆桌' : '未触发圆桌'}</span>
+              <span> — {trace.roundtableReason}</span>
+            </div>
+          )}
+
+          <ol class="trace-timeline">
+            {trace.steps.map((step, idx) => (
+              <li class="trace-step-card">
+                <div class="trace-step-head">
+                  <div class="trace-step-title-row">
+                    <span class="trace-step-index">#{String(idx + 1).padStart(2, '0')}</span>
+                    <span class="trace-stage-tag">{STAGE_BADGE[step.stage] || step.stage.toUpperCase()}</span>
+                    <span class="trace-step-title">{step.title}</span>
+                  </div>
+                  <div class="trace-step-meta">
+                    {step.modelSpec && (
+                      <span>{step.modelName || step.modelSpec} ({step.modelSpec})</span>
+                    )}
+                    {step.thinkingLevel && (
+                      <span>thinking={step.thinkingLevel}</span>
+                    )}
+                    {step.timestamp && <span>{step.timestamp}</span>}
+                  </div>
+                </div>
+
+                {step.userPromptPreview && (
+                  <div class="trace-block">
+                    <div class="trace-block-label">输入 / 提问：</div>
+                    <div class="trace-text">{step.userPromptPreview}</div>
+                  </div>
+                )}
+
+                {step.decision && (step.decision.requestRoundtable !== undefined || step.decision.reason) && (
+                  <div class="trace-block">
+                    <div class="trace-block-label">
+                      模型圆桌判定：{step.decision.requestRoundtable ? '申请启动圆桌' : '暂不触发圆桌'}
+                    </div>
+                    {step.decision.reason && <div class="trace-text">{step.decision.reason}</div>}
+                  </div>
+                )}
+
+                {step.queries && step.queries.length > 0 && (
+                  <div class="trace-block">
+                    <div class="trace-block-label">检索关键词：</div>
+                    <div class="trace-query-list">
+                      {step.queries.map(q => <code class="trace-query-chip">{q}</code>)}
+                    </div>
+                  </div>
+                )}
+
+                {step.sources && step.sources.length > 0 && (
+                  <div class="trace-block">
+                    <div class="trace-block-label">调研参考来源：</div>
+                    <ul class="trace-source-list">
+                      {step.sources.map(src => (
+                        <li>
+                          {isSafeUrl(src.url) ? (
+                            <a href={src.url} target="_blank" rel="noreferrer">{src.title || src.url}</a>
+                          ) : (
+                            <span>{src.title || src.url}</span>
+                          )}
+                          {src.via && <span class="trace-via"> [{src.via}]</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {step.summary && (
+                  <div class="trace-block">
+                    <div class="trace-block-label">阶段输出摘要：</div>
+                    <div class="trace-text">{step.summary}</div>
+                  </div>
+                )}
+
+                {step.review && (
+                  <div class="trace-block trace-review-box">
+                    <div class="trace-block-label">圆桌评审意见：</div>
+                    {step.review.summary && <p class="trace-review-summary">{step.review.summary}</p>}
+                    {step.review.blindSpots && step.review.blindSpots.length > 0 && (
+                      <div class="trace-review-group">
+                        <span class="trace-review-key">盲区：</span>
+                        <ul>{step.review.blindSpots.map(x => <li>{x}</li>)}</ul>
+                      </div>
+                    )}
+                    {step.review.counterArguments && step.review.counterArguments.length > 0 && (
+                      <div class="trace-review-group">
+                        <span class="trace-review-key">反方推演：</span>
+                        <ul>{step.review.counterArguments.map(x => <li>{x}</li>)}</ul>
+                      </div>
+                    )}
+                    {step.review.concreteAdditions && step.review.concreteAdditions.length > 0 && (
+                      <div class="trace-review-group">
+                        <span class="trace-review-key">修改建议：</span>
+                        <ul>{step.review.concreteAdditions.map(x => <li>{x}</li>)}</ul>
+                      </div>
+                    )}
+                    {step.review.factualChecks && step.review.factualChecks.length > 0 && (
+                      <div class="trace-review-group">
+                        <span class="trace-review-key">事实核查：</span>
+                        <ul>{step.review.factualChecks.map(x => <li>{x}</li>)}</ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {step.thinking ? (
+                  <details class="trace-thinking-box">
+                    <summary>展开完整思维链（{step.thinking.length} 字）</summary>
+                    <pre class="trace-thinking-pre">{step.thinking}</pre>
+                  </details>
+                ) : (
+                  step.stage !== 'research' && (
+                    <div class="trace-no-cot">（该阶段模型接口未返回显式推理文本）</div>
+                  )
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </details>
+    </section>
+  )
+}
+
+<style>
+  .agent-trace-wrap {
+    margin-top: 2.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--border);
+  }
+  .agent-trace-cmd {
+    font-size: 0.76rem;
+    color: var(--accent);
+    margin-bottom: 0.45rem;
+  }
+  .agent-trace-root {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+  }
+  .agent-trace-summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .agent-trace-summary::-webkit-details-marker {
+    display: none;
+  }
+  .agent-trace-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .trace-pill {
+    font-size: 0.72rem;
+    font-weight: 400;
+    color: var(--muted);
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.1rem 0.45rem;
+  }
+  .agent-trace-body {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .trace-meta-note {
+    font-size: 0.78rem;
+    color: var(--muted);
+    background: var(--code-bg);
+    border-left: 2px solid var(--accent);
+    padding: 0.5rem 0.75rem;
+    border-radius: 0 4px 4px 0;
+  }
+  .trace-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .trace-step-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    padding: 0.75rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .trace-step-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .trace-step-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .trace-step-index {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+  .trace-stage-tag {
+    font-size: 0.7rem;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 4px;
+    padding: 0.08rem 0.4rem;
+  }
+  .trace-step-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .trace-block {
+    font-size: 0.8rem;
+    line-height: 1.6;
+  }
+  .trace-block-label {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-bottom: 0.2rem;
+  }
+  .trace-text {
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--fg);
+  }
+  .trace-query-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .trace-query-chip {
+    font-size: 0.72rem;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+  }
+  .trace-source-list,
+  .trace-review-group ul {
+    margin: 0.2rem 0 0;
+    padding-left: 1.2rem;
+    font-size: 0.78rem;
+  }
+  .trace-source-list a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .trace-via {
+    color: var(--muted);
+    font-size: 0.72rem;
+  }
+  .trace-review-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.55rem 0.7rem;
+  }
+  .trace-review-summary {
+    margin: 0.2rem 0 0.4rem;
+    font-size: 0.8rem;
+  }
+  .trace-review-group {
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+  }
+  .trace-review-key {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .trace-thinking-box {
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    background: var(--code-bg);
+    padding: 0.45rem 0.65rem;
+    font-size: 0.78rem;
+  }
+  .trace-thinking-box summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-size: 0.76rem;
+  }
+  .trace-thinking-pre {
+    margin: 0.5rem 0 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    line-height: 1.55;
+    color: var(--muted);
+    max-height: 36rem;
+    overflow-y: auto;
+  }
+  .trace-no-cot {
+    font-size: 0.72rem;
+    color: var(--subtle);
+  }
+</style>

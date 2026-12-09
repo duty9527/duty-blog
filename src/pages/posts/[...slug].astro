@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Giscus from '../../components/Giscus.astro';
+import AgentProcessTrace from '../../components/AgentProcessTrace.astro';
 import { getCollection, render } from 'astro:content';
 import { formatDateCN } from '../../consts';
 
@@ -93,6 +94,8 @@ const readMin = Math.max(1, Math.round(wordCount / 450));
     <div class="prose">
       <Content />
     </div>
+
+    <AgentProcessTrace slug={post.id} />
   </article>
 
   <!-- Prev / Next Navigation -->
