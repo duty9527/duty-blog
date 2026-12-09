@@ -20,9 +20,8 @@
 
       const video = document.createElement('video');
       video.className = 'live-photo-video';
-      video.src = videoSrc;
       video.playsInline = true;
-      video.preload = 'metadata';
+      video.preload = 'none';
       video.loop = false;
       wrapper.appendChild(video);
 
@@ -41,45 +40,76 @@
       wrapper.appendChild(badge);
 
       let isPlaying = false;
+      let isLoading = false;
+
+      const ensureVideoLoaded = () => {
+        if (!video.src) {
+          video.src = videoSrc;
+          video.preload = 'auto';
+        }
+      };
+
+      const stopPlayback = () => {
+        isPlaying = false;
+        isLoading = false;
+        wrapper.classList.remove('is-playing', 'is-loading');
+        if (video.src) {
+          video.pause();
+        }
+      };
 
       const startPlayback = async (withSound: boolean) => {
-        if (isPlaying) return;
-        isPlaying = true;
-        wrapper.classList.add('is-playing');
-        video.currentTime = 0;
+        if (isPlaying || isLoading) return;
+        isLoading = true;
+        wrapper.classList.add('is-loading');
+        ensureVideoLoaded();
+        if (video.readyState >= 1) {
+          video.currentTime = 0;
+        }
         video.muted = !withSound;
         try {
           await video.play();
+          if (!isLoading) {
+            video.pause();
+            return;
+          }
+          isLoading = false;
+          isPlaying = true;
+          wrapper.classList.remove('is-loading');
+          wrapper.classList.add('is-playing');
         } catch {
+          if (!isLoading) return;
           // 浏览器未交互前若阻止有声自动播放，自动降级为静音播放
           video.muted = true;
           try {
             await video.play();
+            if (!isLoading) {
+              video.pause();
+              return;
+            }
+            isLoading = false;
+            isPlaying = true;
+            wrapper.classList.remove('is-loading');
+            wrapper.classList.add('is-playing');
           } catch {
             stopPlayback();
           }
         }
       };
 
-      const stopPlayback = () => {
-        isPlaying = false;
-        wrapper.classList.remove('is-playing');
-        video.pause();
-      };
-
       video.addEventListener('ended', () => {
         stopPlayback();
       });
 
-      // 桌面端：鼠标悬停在 LIVE 徽标或图片上自动触发实况播放
+      // 桌面端：鼠标悬停在 LIVE 徽标上按需加载并自动触发实况播放
       badge.addEventListener('mouseenter', () => startPlayback(true));
       wrapper.addEventListener('mouseleave', () => stopPlayback());
 
-      // 点击 LIVE 徽标：强制开启原声并完整播放一次实况
+      // 点击 LIVE 徽标：切换实况播放
       badge.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        if (isPlaying) {
+        if (isPlaying || isLoading) {
           stopPlayback();
         } else {
           startPlayback(true);
@@ -104,7 +134,7 @@
           clearTimeout(pressTimer);
           pressTimer = null;
         }
-        if (isPlaying) stopPlayback();
+        if (isPlaying || isLoading) stopPlayback();
       };
       wrapper.addEventListener('touchend', cancelTouch, { passive: true });
       wrapper.addEventListener('touchcancel', cancelTouch, { passive: true });
@@ -205,6 +235,14 @@
 
   .live-photo-wrapper.is-playing .live-photo-icon {
     animation: live-ring-pulse 1.1s ease-in-out infinite;
+  }
+
+  .live-photo-wrapper.is-loading .live-photo-badge {
+    background: rgba(28, 28, 30, 0.82);
+  }
+
+  .live-photo-wrapper.is-loading .live-photo-icon {
+    animation: live-ring-pulse 0.8s ease-in-out infinite;
   }
 
   @keyframes live-ring-pulse {
