@@ -96,11 +96,9 @@ function rehypeLocalizeImages() {
         const prefix1 = 'https://gcore.jsdelivr.net/gh/blue-duty/gitnote-images/img/';
         const prefix2 = 'https://dutycsd.top/static/img/';
         if (src.startsWith(prefix1)) {
-          node.properties['data-original-src'] = src;
           src = '/img/' + src.slice(prefix1.length);
           node.properties.src = src;
         } else if (src.startsWith(prefix2)) {
-          node.properties['data-original-src'] = src;
           src = '/img/' + src.slice(prefix2.length);
           node.properties.src = src;
         }

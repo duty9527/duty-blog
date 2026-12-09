@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Giscus from '../../components/Giscus.astro';
 import { getCollection, render } from 'astro:content';
-import { formatDateCN, PAY_ALIPAY, PAY_WECHAT } from '../../consts';
+import { formatDateCN } from '../../consts';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
@@ -97,34 +97,6 @@ const readMin = Math.max(1, Math.round(wordCount / 450));
     <div class="prose">
       <Content />
     </div>
-
-    <details class="toc-box" style="margin-top: 2.25rem;">
-      <summary>☕ 赞赏支持 (Donate)</summary>
-      <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 0.85rem; align-items: center;">
-        <div style="text-align: center;">
-          <img
-            src={PAY_WECHAT}
-            alt="微信赞赏"
-            style="max-width: 160px; border-radius: 6px; border: 1px solid var(--border);"
-            loading="lazy"
-          />
-          <div style="font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem;">
-            微信支付
-          </div>
-        </div>
-        <div style="text-align: center;">
-          <img
-            src={PAY_ALIPAY}
-            alt="支付宝赞赏"
-            style="max-width: 160px; border-radius: 6px; border: 1px solid var(--border);"
-            loading="lazy"
-          />
-          <div style="font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem;">
-            支付宝
-          </div>
-        </div>
-      </div>
-    </details>
   </article>
 
   {

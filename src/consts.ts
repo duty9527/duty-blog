@@ -9,17 +9,7 @@ export const AUTHOR_LOGO = '/img/avatar.webp';
 export const SITE_LOGO =
   '/static/img/10801c252eefdfaa2db272c1a688d6af.logo__1_-removebg-preview.png';
 export const BASE_URL = 'https://blog.lyvis.ai';
-export const GITHUB_URL = 'https://github.com/duty9527';
-export const OLD_GITHUB_URL = 'https://github.com/blue-duty';
-export const AUTHOR_EMAIL = 'lwduty666@gmail.com';
-export const BEIAN_NUMBER = '陕ICP备2021013504号';
-export const BEIAN_URL = 'https://beian.miit.gov.cn/';
 export const SINCE_DATE = '2022-10-06T10:52:29.780Z';
-
-export const PAY_ALIPAY =
-  '/img/623481edc79835eae4dcf2b387bd1610.photo_6194953870636069952_y.jpg';
-export const PAY_WECHAT =
-  '/img/c627b099983d5fb57a272d9b840397e0.photo_6194953870636069953_y.jpg';
 
 export const AGENT_CATEGORY = 'Agent' as const;
 export const CATEGORIES = ['随笔', 'Linux', 'Go', 'db', 'Rust', '转载', AGENT_CATEGORY] as const;
@@ -66,8 +56,8 @@ export const SEO_CONFIG = {
 
 // Giscus 评论配置（前往 https://giscus.app 获取你的 repoId 和 categoryId 后填入即可启用）
 export const GISCUS_CONFIG = {
-  enabled: true,
-  repo: 'duty9527/duty-blog',
+  enabled: false,
+  repo: '',
   repoId: '', // 填入你的 data-repo-id（留空时展示配置指引卡片）
   category: 'Announcements',
   categoryId: '', // 填入你的 data-category-id

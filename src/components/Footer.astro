@@ -1,26 +1,13 @@
 ---
-import {
-  AUTHOR_NAME,
-  GITHUB_URL,
-  AUTHOR_EMAIL,
-  BEIAN_NUMBER,
-  BEIAN_URL,
-} from '../consts';
+import { AUTHOR_NAME } from '../consts';
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
   <div>
-    © 2022–{year} {AUTHOR_NAME} ·{' '}
-    <a href={BEIAN_URL} target="_blank" rel="noopener noreferrer">
-      {BEIAN_NUMBER}
-    </a>
+    © 2022–{year} {AUTHOR_NAME}
   </div>
   <div class="footer-links">
-    <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">github</a>
-    <span>·</span>
-    <a href={`mailto:${AUTHOR_EMAIL}`}>email</a>
-    <span>·</span>
     <a href="/rss.xml">rss.xml</a>
     <span>·</span>
     <a href="/sitemap-index.xml">sitemap</a>
