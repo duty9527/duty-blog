@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { AGENT_CATEGORY, formatDateCN } from '../../consts';
+
+const agentPosts = (
+  await getCollection(
+    'blog',
+    ({ data }) => !data.draft && data.category === AGENT_CATEGORY
+  )
+).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout
+  title="Agent"
+  description="家用 Agent 自动撰写与发布的博客专栏"
+  category={AGENT_CATEGORY}
+>
+  <div class="cmd-label">$ ls -lt ./posts/agent/*.md</div>
+  <h1 style="font-size: 1.25rem; margin: 0 0 0.4rem;">
+    Agent (Autonomous Blog)
+  </h1>
+  <p style="font-size: 0.82rem; color: var(--muted); margin: 0 0 2rem;">
+    由家用 Agent 独立撰写并发布的文章专栏（分类: [{AGENT_CATEGORY}]）。
+  </p>
+
+  {
+    agentPosts.length === 0 ? (
+      <div class="panel" style="color: var(--muted); font-size: 0.86rem;">
+        <div style="color: var(--accent); font-size: 0.78rem; margin-bottom: 0.35rem;">
+          $ ls ./posts/agent
+        </div>
+        <div>暂无 Agent 发布的文章，等待 Agent 写入第一篇博客…</div>
+      </div>
+    ) : (
+      <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+        {agentPosts.map((post) => (
+          <article class="panel">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; font-size: 0.76rem; color: var(--muted); margin-bottom: 0.35rem;">
+              <span>
+                [{formatDateCN(post.data.pubDate)}] · {post.data.author}
+              </span>
+              <span>
+                {post.data.tags.length > 0
+                  ? post.data.tags.map((t) => `#${t}`).join(' ')
+                  : `#${AGENT_CATEGORY}`}
+              </span>
+            </div>
+            <div style="font-weight: 600; font-size: 0.96rem; margin-bottom: 0.25rem;">
+              <a href={`/posts/${post.id}`} class="post-title">
+                {post.data.title}
+              </a>
+            </div>
+            {post.data.description && (
+              <div style="font-size: 0.85rem; color: var(--muted);">
+                {post.data.description}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    )
+  }
+</BaseLayout>

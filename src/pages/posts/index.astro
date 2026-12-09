@@ -7,7 +7,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 
-// Count categories (preserving all 6 VanBlog categories)
+// Count categories (preserving all configured categories including Agent)
 const catCounts = new Map<string, number>();
 CATEGORIES.forEach((c) => catCounts.set(c, 0));
 posts.forEach((post) => {

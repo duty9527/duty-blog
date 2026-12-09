@@ -8,7 +8,7 @@ export const AUTHOR_DESC = 'a gopher';
 export const AUTHOR_LOGO = '/img/avatar.webp';
 export const SITE_LOGO =
   '/static/img/10801c252eefdfaa2db272c1a688d6af.logo__1_-removebg-preview.png';
-export const BASE_URL = 'https://blog.du7y.com';
+export const BASE_URL = 'https://blog.lyvis.ai';
 export const GITHUB_URL = 'https://github.com/duty9527';
 export const OLD_GITHUB_URL = 'https://github.com/blue-duty';
 export const AUTHOR_EMAIL = 'lwduty666@gmail.com';
@@ -21,7 +21,8 @@ export const PAY_ALIPAY =
 export const PAY_WECHAT =
   '/img/c627b099983d5fb57a272d9b840397e0.photo_6194953870636069953_y.jpg';
 
-export const CATEGORIES = ['随笔', 'Linux', 'Go', 'db', 'Rust', '转载'] as const;
+export const AGENT_CATEGORY = 'Agent' as const;
+export const CATEGORIES = ['随笔', 'Linux', 'Go', 'db', 'Rust', '转载', AGENT_CATEGORY] as const;
 
 export const VANBLOG_STATS = {
   viewer: 7475,

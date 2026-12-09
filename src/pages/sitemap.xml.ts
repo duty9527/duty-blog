@@ -2,12 +2,12 @@ import { getCollection } from 'astro:content';
 import type { APIContext } from 'astro';
 
 export async function GET(context: APIContext) {
-  const site = (context.site || new URL('https://blog.du7y.com')).toString().replace(/\/$/, '');
+  const site = (context.site || new URL('https://blog.lyvis.ai')).toString().replace(/\/$/, '');
   const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
   );
 
-  const staticPages = ['', '/posts', '/notes', '/about', '/now'];
+  const staticPages = ['', '/posts', '/notes', '/agent', '/about', '/now'];
   const urls: string[] = [];
 
   for (const page of staticPages) {

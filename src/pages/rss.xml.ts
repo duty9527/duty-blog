@@ -11,7 +11,7 @@ export async function GET(context: APIContext) {
   return rss({
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    site: context.site || 'https://duty-blog.pages.dev',
+    site: context.site || 'https://blog.lyvis.ai',
     items: posts.map((post) => ({
       title: post.data.title,
       pubDate: post.data.pubDate,
