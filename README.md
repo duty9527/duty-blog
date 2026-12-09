@@ -38,7 +38,7 @@ npm run build
 
 1. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/)，进入左侧 **Compute (Workers) -> Workers & Pages**。
 2. 点击 **Create** -> 切换到 **Pages** 标签页 -> 选择 **Import an existing Git repository**。
-3. 授权并选择 `duty9527/duty-blog` 仓库。
+3. 授权并选择 `<your-github-username>/duty-blog` 仓库。
 4. 配置构建参数：
    - **Project name**: `duty-blog`
    - **Production branch**: `main`
@@ -89,6 +89,6 @@ tags: ["thought"]
 
 ### 开启 Giscus 评论（可选）
 
-1. 在 GitHub 的 `duty9527/duty-blog` 仓库 **Settings -> General -> Features** 中勾选开启 **Discussions**。
-2. 访问 [giscus.app/zh-CN](https://giscus.app/zh-CN)，输入仓库名 `duty9527/duty-blog`。
+1. 在 GitHub 的 `<your-github-username>/duty-blog` 仓库 **Settings -> General -> Features** 中勾选开启 **Discussions**。
+2. 访问 [giscus.app/zh-CN](https://giscus.app/zh-CN)，输入仓库名 `<your-github-username>/duty-blog`。
 3. 将页面生成的 `data-repo-id` 和 `data-category-id` 填入 `src/consts.ts` 的 `GISCUS_CONFIG` 中，推送代码即可生效。

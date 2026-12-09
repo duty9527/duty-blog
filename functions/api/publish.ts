@@ -26,9 +26,9 @@
 interface Env {
   PUBLISH_SECRET?: string;
   GITHUB_TOKEN?: string;
+  GITHUB_REPO?: string;
 }
 
-const REPO = 'duty9527/duty-blog';
 const BRANCH = 'main';
 
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
@@ -46,8 +46,8 @@ function toCNIsoString(date = new Date()): string {
   return new Date(cnMs).toISOString().replace('Z', '+08:00');
 }
 
-async function ghApi(path: string, token: string, init: RequestInit = {}) {
-  const res = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
+async function ghApi(repo: string, path: string, token: string, init: RequestInit = {}) {
+  const res = await fetch(`https://api.github.com/repos/${repo}${path}`, {
     ...init,
     headers: {
       Accept: 'application/vnd.github+json',
@@ -67,11 +67,11 @@ async function ghApi(path: string, token: string, init: RequestInit = {}) {
 export async function onRequestPost(context: { request: Request; env: Env }) {
   const { request, env } = context;
 
-  if (!env.PUBLISH_SECRET || !env.GITHUB_TOKEN) {
+  if (!env.PUBLISH_SECRET || !env.GITHUB_TOKEN || !env.GITHUB_REPO) {
     return new Response(
       JSON.stringify({
         ok: false,
-        error: 'Missing PUBLISH_SECRET or GITHUB_TOKEN in Cloudflare Pages environment variables.',
+        error: 'Missing PUBLISH_SECRET, GITHUB_TOKEN, or GITHUB_REPO in environment variables.',
       }),
       { status: 500, headers: { 'Content-Type': 'application/json' } }
     );
@@ -200,12 +200,12 @@ export async function onRequestPost(context: { request: Request; env: Env }) {
 
   try {
     // 1. 获取当前分支最新 commit 与 blog 目录下的文件列表以计算新文章 ID
-    const refData = await ghApi(`/git/ref/heads/${BRANCH}`, env.GITHUB_TOKEN);
+    const refData = await ghApi(env.GITHUB_REPO, `/git/ref/heads/${BRANCH}`, env.GITHUB_TOKEN);
     const latestCommitSha = refData.object.sha;
-    const commitData = await ghApi(`/git/commits/${latestCommitSha}`, env.GITHUB_TOKEN);
+    const commitData = await ghApi(env.GITHUB_REPO, `/git/commits/${latestCommitSha}`, env.GITHUB_TOKEN);
     const baseTreeSha = commitData.tree.sha;
 
-    const blogFiles = await ghApi(`/contents/src/content/blog?ref=${BRANCH}`, env.GITHUB_TOKEN);
+    const blogFiles = await ghApi(env.GITHUB_REPO, `/contents/src/content/blog?ref=${BRANCH}`, env.GITHUB_TOKEN);
     let maxId = 23;
     if (Array.isArray(blogFiles)) {
       for (const f of blogFiles) {
@@ -232,7 +232,7 @@ export async function onRequestPost(context: { request: Request; env: Env }) {
     const treeItems: Array<Record<string, string>> = [];
 
     for (const fileObj of uploadedFiles) {
-      const blobRes = await ghApi('/git/blobs', env.GITHUB_TOKEN, {
+      const blobRes = await ghApi(env.GITHUB_REPO, '/git/blobs', env.GITHUB_TOKEN, {
         method: 'POST',
         body: JSON.stringify({
           content: fileObj.base64,
@@ -274,7 +274,7 @@ export async function onRequestPost(context: { request: Request; env: Env }) {
       `updatedDate: ${JSON.stringify(nowIso)}`,
       `category: ${JSON.stringify(category)}`,
       `tags: ${JSON.stringify(tags)}`,
-      `author: "独语天涯"`,
+      `author: "Lyvis"`,
       `top: 0`,
       `hidden: false`,
       `private: false`,
@@ -288,7 +288,7 @@ export async function onRequestPost(context: { request: Request; env: Env }) {
       '',
     ].join('\n');
 
-    const mdBlob = await ghApi('/git/blobs', env.GITHUB_TOKEN, {
+    const mdBlob = await ghApi(env.GITHUB_REPO, '/git/blobs', env.GITHUB_TOKEN, {
       method: 'POST',
       body: JSON.stringify({
         content: mdContent,
@@ -304,7 +304,7 @@ export async function onRequestPost(context: { request: Request; env: Env }) {
     });
 
     // 4. 创建新 Tree 与 Commit 并更新分支引用（单次原子提交同时包含文章与多张图片）
-    const newTree = await ghApi('/git/trees', env.GITHUB_TOKEN, {
+    const newTree = await ghApi(env.GITHUB_REPO, '/git/trees', env.GITHUB_TOKEN, {
       method: 'POST',
       body: JSON.stringify({
         base_tree: baseTreeSha,
@@ -312,7 +312,7 @@ export async function onRequestPost(context: { request: Request; env: Env }) {
       }),
     });
 
-    const newCommit = await ghApi('/git/commits', env.GITHUB_TOKEN, {
+    const newCommit = await ghApi(env.GITHUB_REPO, '/git/commits', env.GITHUB_TOKEN, {
       method: 'POST',
       body: JSON.stringify({
         message: `post(apple): publish "${title}" (${imageUploads.length} image(s), ${videoUploads.length} live video(s))`,
@@ -321,7 +321,7 @@ export async function onRequestPost(context: { request: Request; env: Env }) {
       }),
     });
 
-    await ghApi(`/git/refs/heads/${BRANCH}`, env.GITHUB_TOKEN, {
+    await ghApi(env.GITHUB_REPO, `/git/refs/heads/${BRANCH}`, env.GITHUB_TOKEN, {
       method: 'PATCH',
       body: JSON.stringify({
         sha: newCommit.sha,

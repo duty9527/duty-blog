@@ -3,7 +3,7 @@ export const SITE_PROMPT = '~/写写代码';
 export const SITE_TAGLINE = 'a gopher · 日常生活随录';
 export const SITE_DESCRIPTION =
   '日常生活随录 feedId:60978413862965248+userId:41774543735911424';
-export const AUTHOR_NAME = '独语天涯';
+export const AUTHOR_NAME = 'Lyvis';
 export const AUTHOR_DESC = 'a gopher';
 export const AUTHOR_LOGO = '/img/avatar.webp';
 export const SITE_LOGO =
@@ -22,8 +22,8 @@ export const VANBLOG_STATS = {
 };
 
 export const ABOUT_PARAGRAPHS = [
-  '这里是小伟的随笔，一个用来学习和记录生活的地方，在这里，你可能看到他的生活琐事，也可能看到一些可有可无的knowledge，当然，主要还是用来记录生活，毕竟，Life Is Knowledge。',
-  '本人曾读于西安某大学，软件工程专业，一年半的时间学习过C/C++，后又自学了基础Python，主要为了掌握基本的爬虫技能，后在阴差阳错下选择了Golang语言，并为之努力奋斗到至今。',
+  '一个用来学习和记录生活的地方，在这里，你可能看到一些日常随笔，也可能看到一些可有可无的 knowledge，毕竟，Life Is Knowledge。',
+  '写过 C/C++、Python，目前主力使用 Go，偶尔折腾 Linux、Rust 与各类工具。',
   'My values：“Be Patient With Yourself. You\'re Working On It.”',
 ];
 

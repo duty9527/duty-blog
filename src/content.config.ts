@@ -11,7 +11,7 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     category: z.string().default('随笔'),
     tags: z.array(z.string()).default([]),
-    author: z.string().default('独语天涯'),
+    author: z.string().default('Lyvis'),
     top: z.number().default(0),
     hidden: z.boolean().default(false),
     private: z.boolean().default(false),

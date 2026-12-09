@@ -53,8 +53,8 @@ jobs:
 
       - name: Commit and Push
         run: |
-          git config user.name "duty9527"
-          git config user.email "lwduty666@gmail.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/content/blog/ public/img/
           if git diff --staged --quiet; then
             echo "No changes to commit"

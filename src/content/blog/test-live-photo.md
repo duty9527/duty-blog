@@ -6,7 +6,7 @@ pubDate: "2026-11-10T10:03:21.000+08:00"
 updatedDate: "2026-11-10T10:03:21.000+08:00"
 category: "随笔"
 tags: ["起点"]
-author: "独语天涯"
+author: "Lyvis"
 top: 0
 hidden: false
 private: false
@@ -19,4 +19,4 @@ draft: false
 
 # 测试实况图片效果
 
-![斗鱼](https://gcore.jsdelivr.net/gh/blue-duty/gitnote-images/img/IMG_5023.JPG)
+![斗鱼](/img/IMG_5023.JPG)

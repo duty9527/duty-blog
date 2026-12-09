@@ -93,15 +93,6 @@ function rehypeLocalizeImages() {
       }
       if (node.type === 'element' && node.tagName === 'img' && node.properties?.src) {
         let src = String(node.properties.src);
-        const prefix1 = 'https://gcore.jsdelivr.net/gh/blue-duty/gitnote-images/img/';
-        const prefix2 = 'https://dutycsd.top/static/img/';
-        if (src.startsWith(prefix1)) {
-          src = '/img/' + src.slice(prefix1.length);
-          node.properties.src = src;
-        } else if (src.startsWith(prefix2)) {
-          src = '/img/' + src.slice(prefix2.length);
-          node.properties.src = src;
-        }
 
         // 1. 支持在 Markdown 中显式指定实况视频: ![live](/img/photo.jpg?live=/img/photo.mov)
         const qIdx = src.indexOf('?');
