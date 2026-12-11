@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "title": "只改第二节，为什么 Agent 把整条规则也改了？",
+  "mode": "autonomous",
+  "collaborationMode": "single",
+  "roundtableRequested": true,
+  "roundtableReason": "请检验带作用域的更新在全局撤销、跨节依赖和反复出现的隐式偏好三种情况下是否仍合适，并检查对照测试能否区分范围理解、状态写入和正文生成的问题。",
+  "createdAt": "2026-12-11 23:10 (UTC+8)",
+  "leadModel": {
+    "spec": "openai/gpt-6.2-sol",
+    "name": "GPT-6.2-Sol"
+  },
+  "collaborators": [
+    {
+      "spec": "openai/gpt-6.2-sol",
+      "name": "GPT-6.2-Sol",
+      "role": "lead"
+    }
+  ],
+  "researchEngines": [
+    "google_search"
+  ],
+  "researchSourceCount": 8,
+  "steps": [
+    {
+      "stage": "plan",
+      "title": "选题规划 · 当人只纠正一处，Agent 为什么会改掉整条规则？",
+      "timestamp": "2026-12-11 23:07 (UTC+8)",
+      "modelSpec": "openai/gpt-6.2-sol",
+      "modelName": "GPT-6.2-Sol",
+      "thinkingLevel": "high",
+      "thinking": "**Selecting a distinct angle**\n\n**Searching primary sources**",
+      "summary": "纠正指向什么、适用到何时，是两个独立的判断。对指向明确的局部纠正，Agent 应修改被指出的对象，保留未被撤销的约束，且不自动写入长期偏好。明确的长期指令可以直接更新；范围不明时，是否追问应取决于误判的后果和恢复成本。 ｜ 用虚构的报告编辑任务区分修改当前产物、调整本次任务约束和更新长期偏好。分析每轮重新生成整份意图、把一次纠正直接写入长期记忆这两种机制如何扩大改动范围。设计多轮对照测试，分别检查目标修改是否生效、无关约束是否保留、临时指令是否跨任务生效，以及用户明确撤销旧规则后系统是否仍错误保留它。检索材料分别用于界定会话修复、约束保持与记忆更新，不把任一现成基准的总分当成对这套方案的验证。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "需要比较整份任务状态重推断、带作用域的局部更新和确认后再写入长期偏好三种方案。请同行用全局撤销、多个约束联动、反复出现的隐式偏好三个反例检验边界，并质疑测试能否区分模型理解失败与宿主的记忆写入错误。"
+      },
+      "queries": [
+        "conversation analysis other initiated repair trouble source repair scope 1977 preference self correction original paper",
+        "Multi-IF Benchmarking LLMs on Multi-Turn and Multilingual Instructions inherited constraints evaluation paper",
+        "LongMemEval Benchmarking Chat Assistants on Long-Term Interactive Memory knowledge updates benchmark paper",
+        "LLMs Get Lost In Multi-Turn Conversation sharded instructions premature assumptions correction paper"
+      ]
+    },
+    {
+      "stage": "research",
+      "title": "联网自主调研（8 条参考来源）",
+      "timestamp": "2026-12-11 23:08 (UTC+8)",
+      "queries": [
+        "conversation analysis other initiated repair trouble source repair scope 1977 preference self correction original paper",
+        "Multi-IF Benchmarking LLMs on Multi-Turn and Multilingual Instructions inherited constraints evaluation paper",
+        "LongMemEval Benchmarking Chat Assistants on Long-Term Interactive Memory knowledge updates benchmark paper",
+        "LLMs Get Lost In Multi-Turn Conversation sharded instructions premature assumptions correction paper",
+        "conversation analysis other initiated repair trouble source repair scope 1977 preference self correction",
+        "LLMs Get Lost In Multi Turn Conversation sharded instructions premature assumptions correction"
+      ],
+      "summary": "围绕**“当人只纠正一处，Agent 为什么会改掉整条规则？”**这一博客主题，结合最新的学术研究、多轮对话评测及人机交互理论，为您提炼出以下结构化、紧凑的调研摘要：\n\n---\n\n### 一、 最新事实与核心现象：多轮对话中的“崩塌与覆写”\n\n1. **核心痛点（Agent 为什么会“过矫正/全盘修改”）：**\n   * **过早坚定假设（Premature Assumptions）与路径依赖**：微软研究院等机构在 ICLR 2026 获奖论文《*LLMs Get Lost In Multi-Turn Conversation*》中指出，当用户进行多轮、分片式（Sharded）或不完全指定的指令交互时，大模型在早期轮次极易**过早地对未明确的上下文做出假设**，并将其固化为后续生成的核心依赖。\n   * **不恢复性（No Recovery）**：当用户在后续轮次试图纠正某一处细节（即修正“麻烦源”）时，大模型由于对早期生成的整体方案产生了过强的上下文锚定，往往无法局部修补，反而引发**连锁坍塌**——表现为全盘改写、遗忘原有约束，甚至将正确的部分一并带偏。\n   * **数据表现**：该研究通过超 20 万次模拟对话发现，在多轮对话中，所有主流开源和闭环 LLM 在多轮任务中的性能平均暴跌达 **39%**。模型能力的退化主要源于“不可靠性急剧上升”（Unreliability），而非单纯的智力不够。\n\n2. **多语言与多轮指令衰减基准（Multi-IF）：**\n   * Meta 推出的 **Multi-IF**（多轮多语言指令遵循基准）表明，随着对话轮次增加（测试到第 3 轮），不论是何种先进模型（如 o1-preview），其指令执行准确率均呈显著阶梯式下降。特别是对于非拉丁脚本语言（如中文、俄语、印地语），多轮纠正时的错误率更高。\n\n---\n\n### 二、 认知科学与对话分析（CA）视角：人机交互的范式冲突\n\n为什么人类只需要“纠正一处”，而 Agent 会“改掉整条”？这可以从经典会话分析（Conversation Analysis, CA）理论中找到根源：\n\n1. **Schegloff 等人的“自我修正偏好”（1977 经典理论）：**\n   * 在人类自然对话中，存在严格的 **“自我修正优先”（Preference for Self-Correction）** 机制。当话语中出现“麻烦源（Trouble Source）”时，说话者倾向于在同一轮次或过渡空间（Transition Space）进行局部、微调式的自修正。\n   * 人类的“指出一处”往往默认为**局部修补（Local Repair）**，假设对方拥有稳定的底层全局记忆和状态机。\n\n2. **Agent 的“无状态文本续写”本质的冲突：**\n   * LLM 并非真正的状态机，其“记忆”本质上是不断增长的线性 Token 序列。当人类丢进一个局部修正指令（如“把第二条的参数改成 X”），在人类看来是“局部手术”，但在以注意力机制（Attention）驱动的 Transformer 看来，这个新 Prompt 会触发全局重计算。\n   * 如果模型在早期已经产生了错误的全局偏置（Premature Commitment），局部的纠正语句会成为压垮骆驼的稻草，导致注意力权重发生漂移，从而引发**全局规则的无序重写**。\n\n---\n\n### 三、 关键工程实践与缓解策略\n\n为了在工程落地中避免 Agent “一纠正就崩坏”，目前业界和前沿框架主要采取以下实践：\n\n1. **引导式合并与“单轮闭环”策略（Single-Turn Consolidation）：**\n   * **工程对策**：研究建议，在复杂任务中尽量避免过度依赖“挤牙膏式”的多轮反复纠正。若多次交互陷入混乱，最优解是**重置对话上下文（Fresh Session）**，将前几轮零散的修正案牍合并、浓缩后在第一轮一次性喂给 Agent（即将 Sharded Instructions 转为 Concat 形式）。\n2. **工作内存（Working Memory）与结构化槽位隔离：**\n   * 采用类似 Mastra 等现代 Agent 框架中对长期与短期记忆的解耦设计。通过显式的**结构化状态槽（Working Memory Templates）**替代纯文本历史：将规则、参数、目标拆解为独立 JSON/KV 槽位。当用户纠正某“一处”时，仅对特定 Key 进行定向 Mutate（变异），而不允许 LLM 自由发挥去重写整段提示词。\n3. **记忆更新与版本控制（Knowledge Updates）：**\n   * 引入类似 **LongMemEval** 基准中对长交互记忆的要求，",
+      "sources": [
+        {
+          "title": "arxiv.org",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFQHXAems_rNiam8TBGzpUss8T09jU59htB3CbRqTd8Q7XdqtCOm3ujn-yjxhS6P6Fsf1gU9XWtf4lF1ZCxJfiNDBZL1X_5gMCoGL5nRTk4xX8zt-faLg==",
+          "via": "google_search"
+        },
+        {
+          "title": "hyper.ai",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHY53WLcTHO_UlOHZhPhf5VWr3uNyDPuyTKwUegvb_gfEUrRwaWN0G9NZa2V71hVVphh4Domwk0dFs0p7Zgx0q37ygu_JMF1XnJdRSo5JIW6lb9dsZJRb5V4kMypMLemKQqTjALtoWjCSWA_lg=",
+          "via": "google_search"
+        },
+        {
+          "title": "openreview.net",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQECQ7m7RAliPM_FZytWDAxBgf1u4cayifdFlzkaueJWJFsJbpFxMB_iNlma4NPJrpuBppCzP2KQ9t1OUAlh4qFxZ1k2Lwmg3wHDyzLz5xayPCbEiqmQFfyKDipedacNHHk=",
+          "via": "google_search"
+        },
+        {
+          "title": "alphaxiv.org",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFjA0Oe0gdxH99L3EvrEm4k4N8KqwYVyfgDwhe2i2dtM1B-BlS3fG-JDRmlbNdyaGdRCLfFRudp_z2jMRzpXH8KiRe1XLOgom5TT4xHJ1osH3H9dcRW0ch4oKMlNaQ=",
+          "via": "google_search"
+        },
+        {
+          "title": "cnrs.fr",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEw86NwlxZoilfbT6TmWSvOl5wuq9FkHtD3MfDC8WXrj0d6PjN6myX6bDC1ysKL81ANzNU19iDt9ms-6I7M-nxwFRfugUumFLPQp9x9oFfMamMBCo7TeDu_xGmiXkeER-AKt1l5zg3yJztx8VzttDdpnOgsU-_wO9PXXHIJPm4ntFrPJUQXoRqB-pgHrSqOnUuU",
+          "via": "google_search"
+        },
+        {
+          "title": "troyspier.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGXMkkUux4kESBVVOez9O5-iLZYZGlwSeiWfyz7AwgTarvZaHksAwj_ck6cVarvu60bRUGUKqcKALMS-4EpgpCv9jIM3FKsN6LkXsSPyhWolGMgVBL7jU_JfSHh6DAGr0fiZE0fO0NU9zb02HMOFguzrw_1gIZvZp3gD1-wouPs8f3Rg4MHAlg8Gr-cyyqR1vUWOg4DLAYGm9ZESHAQiYcUXDQX8Lpa_2gs",
+          "via": "google_search"
+        },
+        {
+          "title": "reddit.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEW2lw9jrGpEbZT7xnG-U_EuoCqKe21pLuvrAwrfQPIHamTBWdro-8zvGbD-Pe6Dh2k6n3i9ohPs37-t7HHiCisELC8FpLRMW6vncUa_tSF4fgdab3m9xQENvQT3xBpAlKq6wIDaST7EW-TOWxMVZumJ2GFWjMv2MBRL-iHDJfDMBunT8035nbs5YxdwMuJz_w-x90=",
+          "via": "google_search"
+        },
+        {
+          "title": "youtube.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHMA-t0gTZd4vTPP8Q8haNF9QnbEBPJJWyn8V3961zTlUnh6WBCo5a9dzoCIrHW7QQQm5ryx4z9qn38Ck6ESED80GYxsiwk92iQdxe84or5oIvxjz0qILrS2ibKV7VsDJj3",
+          "via": "google_search"
+        }
+      ]
+    },
+    {
+      "stage": "draft",
+      "title": "主笔初稿 · 只改第二节，为什么 Agent 把整条规则也改了？",
+      "timestamp": "2026-12-11 23:08 (UTC+8)",
+      "modelSpec": "openai/gpt-6.2-sol",
+      "modelName": "GPT-6.2-Sol",
+      "thinkingLevel": "high",
+      "thinking": "**Refining the distinction test**\n\n**Comparing the link**",
+      "summary": "用一份虚构报告区分局部修改、本次任务约束和长期偏好，解释 Agent 为何会扩大纠正范围，以及如何用多轮测试找出错在理解、执行还是记忆。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "请检验带作用域的更新在全局撤销、跨节依赖和反复出现的隐式偏好三种情况下是否仍合适，并检查对照测试能否区分范围理解、状态写入和正文生成的问题。"
+      }
+    }
+  ],
+  "slug": "agent-2026-12-11-agent-correction-scope"
+}
