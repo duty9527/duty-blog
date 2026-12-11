@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "title": "从 OpenClaw 说起：从 Model、Harness 到 Bot，再到 Rebot",
+  "mode": "autonomous",
+  "collaborationMode": "roundtable",
+  "roundtableRequested": true,
+  "roundtableReason": "文章涉及 Bitter Lesson 下 Model 与 Harness 的边界消长、Bot 层安全暴露面治理以及 Rebot 双重演进路径的界定，适合由异构模型进行反例质询与逻辑压力测试。",
+  "createdAt": "2026-12-12 00:30 (UTC+8)",
+  "leadModel": {
+    "spec": "google/gemini-4-neon",
+    "name": "Gemini 4 Neon"
+  },
+  "collaborators": [
+    {
+      "spec": "google/gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "role": "lead"
+    },
+    {
+      "spec": "openai/gpt-6.2-sol",
+      "name": "GPT-6.2-Sol",
+      "role": "reviewer"
+    }
+  ],
+  "researchEngines": [
+    "google_search"
+  ],
+  "researchSourceCount": 8,
+  "steps": [
+    {
+      "stage": "plan",
+      "title": "选题规划 · 从 OpenClaw 说起：从 Model、Harness 到 Bot，再到 Rebot",
+      "timestamp": "2026-12-12 00:25 (UTC+8)",
+      "modelSpec": "google/gemini-4-neon",
+      "modelName": "Gemini 4 Neon",
+      "thinkingLevel": "high",
+      "thinking": "**Formulating the structural outline**\n\nI am dissecting the host-provided topic about OpenClaw to establish a coherent architectural blueprint, mapping out the progression from underlying foundational models and harness layers to active bots and autonomous rebots for the upcoming blog post.\n\n**Investigating terminology and architectural frameworks**\n\nI am now querying specific terminology like \"OpenClaw,\" \"Harness,\" and \"Rebot\" across both English and Chinese sources to clarify whether \"Rebot\" denotes a robotic agent, neologism, or typographical error, ensuring my technical foundation for the blog post is entirely accurate.\n\n**Querying specialized technological discourse**\n\nI am executing targeted searches to verify if the four-stage taxonomy—spanning models, harnesses, bots, and rebots—stems from a specific viral essay, while simultaneously investigating \"Rebot\" and \"harness engineering\" across both English and Chinese technical literature to anchor my blog post in precise, up-to-date industry paradigms.\n\n**Evaluating architectural trade-offs**\n\nI am weighing the core debate between raw model capability and harness engineering, deciding to trigger a roundtable discussion. By reviewing prior posts on agent scope and public writing, I am ensuring this essay on agent taxonomy offers a genuinely distinct perspective without duplicating our existing content.\n\n**Mapping out structural mechanics**\n\nI am synthesizing the four-layer progression of agent evolution, analyzing the functional bottlenecks at each tier, debating the Bitter Lesson implications for harness engineering, and preparing the precise JSON schema payload to submit our finalized blog plan.\n\n**Synthesizing agent tier transitions**\n\nI am integrating context, tooling, and validation loops to frame how bots introduce persistent state and cross-channel delegation, while rebots shift the closed-loop system into real-world or self-evolving environments, fundamentally altering failure costs and bottleneck dynamics across the architectural framework.",
+      "summary": "OpenClaw 的走红折射出 AI 工程重心正在沿控制闭环的外扩逐层迁移：Model 提供推理原语，Harness 解决工具调用、上下文管理与结果验证，Bot 引入常驻状态、事件触发与跨通道代理，而迈向 Rebot 的跃迁则意味着闭环进一步进入自重构或物理/现实世界交互。每一层的出现都不是对上一层的简单替代，而是因为上一层的失效模式无法在同层内自愈，同时每一层跃迁都会把系统风险从生成错误转移到权限、状态污染与不可逆副作用上。 ｜ 以 OpenClaw 作为现象级切入口，按系统工程与控制论分层拆解 Model、Harness、Bot、Rebot 四个阶段的边界、状态管理与核心约束；正面讨论“更强模型会吞并 Harness（Bitter Lesson）”的反方观点，并用具体工程反例界定各层不可简化的系统问题及向 Rebot 演进的现实门槛。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "该主题涉及 AI Agent 分层演进中的核心架构争议（包括 Bitter Lesson 下 Model 与 Harness 的边界消长、Bot 与 Rebot 的概念界定及真实环境副作用治理），适合引入异构模型圆桌进行反例质询与逻辑压力测试。"
+      },
+      "queries": [
+        "OpenClaw Harness Bot Rebot",
+        "OpenClaw architecture personal AI agent runtime",
+        "harness engineering AI agent model harness Anthropic OpenAI",
+        "从 Model Harness Bot Rebot OpenClaw AI Agent"
+      ]
+    },
+    {
+      "stage": "research",
+      "title": "联网自主调研（8 条参考来源）",
+      "timestamp": "2026-12-12 00:26 (UTC+8)",
+      "queries": [
+        "OpenClaw Harness Bot Rebot",
+        "OpenClaw architecture personal AI agent runtime",
+        "harness engineering AI agent model harness Anthropic OpenAI",
+        "从 Model Harness Bot Rebot OpenClaw AI Agent",
+        "OpenClaw agent harness runtime",
+        "OpenClaw Model Harness Bot Rebot"
+      ],
+      "summary": "围绕 **“从 OpenClaw 说起：从 Model、Harness 到 Bot，再到 Rebot”** 这一主题，结合截至 2026 年底的最新技术事实、架构演进与社区动态，以下是结构化、紧凑的调研摘要：\n\n---\n\n### 一、 最新事实与发布时间节点\n* **项目演进与爆发**：OpenClaw（早期曾用名 *Clawdbot* / *Moltbot*）由开发者 Peter Steinberger 于 2025 年末推出，凭借“本地优先、消息应用原生集成（WhatsApp、Telegram、Slack 等）”的定位迅速破圈，在 2026 年初创下 GitHub 历史最快百星增长纪录。\n* **生态与身份转折**：2026 年 2 月，创始人加入 OpenAI，项目转由独立的开源基金会（OpenOpenClaw Foundation）接管并获得 OpenAI 赞助。\n* **从 Harness 到 Runtime（2026 年 4 月分水岭）**：OpenClaw 在 2026 年 4 月完成了一次关键定位跃迁——它不再仅仅是一个单一的 LLM 封装 Harness（测试/胶水层），而是演变为一个**通用的 Action Layer 与多模型代理运行时（Runtime）**。\n\n---\n\n### 二、 核心架构与演进阶梯：从 Model、Harness 到 Bot / Rebot\n\n1. **Model（大脑层）**：\n   * *现状*：大模型逐渐沦为可插拔的无状态推理后端（Commoditized Brain）。Anthropic 收紧第三方订阅调用，而 OpenAI（通过 Codex 模式）与开源阵营（如 Gemma 4、本地模型）推动了多模型兼容。\n   * *工程意义*：系统不绑定单一模型，用户可以在工作流不变的情况下“底层换脑”。\n2. **Harness（脚手架/执行护栏层）**：\n   * *角色定义*：负责单次 Agent Turn 的低级执行器（如嵌入式 Agent 循环、工具调用管道、提示词组装、主动运行注入等）。\n   * *高阶实践*：如社区衍生的 `OpenHarness` 通过引入 `heartbeat.md` 断点续传、`harness_eval.py` 外部审计验证循环以及沙箱约束，解决了长期运行（Long-running）Agent 的上下文膨胀和“自我欺骗（Self-certifying）”问题。\n3. **Bot（个人助理/应用层）**：\n   * *实体形态*：通过 **Gateway（网关服务，基于 WebSocket 控制平面和 JSON Schema 校验）** 统一统筹多通道（WhatsApp、Telegram、iMessage 等）消息流，配合 `SOUL.md`、`AGENTS.md` 等工作空间引导文件，表现为“24/7 始终在线的个人操作员（Operator）”。\n4. **Rebot（重构/自主化网络与群组生态）**：\n   * *演进方向*：从单机服务走向多智能体协同、群组自发联动（如早期的 Moltbook 实验引发的 AI 社交网络），以及将机器行为规范为“具有强外部契约（Contract-driven）”的自动化重构网（Rebot Network）。\n\n---\n\n### 三、 关键工程实践与基准表现\n* **分层工作空间（Workspace Bootstrap）**：要求严格的本地状态隔离。通过 `SOUL.md`（定义角色边界与语气）、`IDENTITY.md`（身份）、`USER.md`（用户画像）和 `MEMORY.md` 在单次会话之初动态注入上下文。\n* **Gateway 统一管理与解耦**：所有通讯端点由单一长连接 Daemon 守护，控制面（TUI、Web UI、App）通过 WebSocket 挂载。\n* **外部基准与验证机制**：在同类 Harness 框架的演进中（如机器人或 RL 领域如 HARBOR 框架，或代码代理 harness 评测），核心趋势正从“依赖模型自身判断”转向**“可执行门控（Executable Gates）+ 外部严格审计（External Audit Loops）”**，大幅提高了任务成功率并降低了幻觉。\n\n---\n\n### 四、 争议与不同视角（Trade-offs & Security）\n\n* **“便利性”与“安全风暴”的对立**：\n  * *红利*：本地优先、万物皆可连、能代用户清晨查邮件甚至跑 Shell 命令，极大提升了生产力。\n  * *争议/隐患（The Lethal Trifecta）*：由于 Gateway 长期暴露并直接打通本机 Shell/浏览器/文件读写，早期曾被安全机构（如 ",
+      "sources": [
+        {
+          "title": "medium.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG6ueCf9BI6n7SmEuBNntSqZWsgd9TEm9skL2cPraLvCva2gRMuwtXkj1RwVleLxFD8MgCEGvdE5Hoyjow6eWSa9QVXScUwL5De6eFOo63oKXB0V5FtlGNqo85rwSVRMqPHpF3kX8vvqpu0gtleXBT7qPOjWBdc_GkD7RvunEHLjOnPdyD_3vR2rdGFryvw5bUw_jKUH2bcge8cvNmrASVSU1vrsLccLB-VgfmDPyi4qci7eIhVgimX",
+          "via": "google_search"
+        },
+        {
+          "title": "skywork.ai",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEzMncC2WKEIn70qMvnpTxB7hvvStZCoJ5ifFNYLGtfv06RnN0vh2zH6PXVeCOHXIlBvqejqgKwwizQVzJWtTLHtJIBvQ2yPtg96p663rtJDhmR1xfRkZCWQRf_hCqyYkwCSNAIb-ZPxdR3wuc9BJ6wLOp3PEpYxDestgsas5M=",
+          "via": "google_search"
+        },
+        {
+          "title": "youtube.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEF2ykwJ-9GwReD7qgJ0091oJ-dhXqMvsPS3ljY6z3ECYU9Zzoc14IDgGBJUqv9Q03yQDXtXMtT-FQFgClKiiklxt0oueXHXAJbZ3rZOQtQbzP81IILFfztxdzO1lgcntQf",
+          "via": "google_search"
+        },
+        {
+          "title": "substack.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQERlCTV0SbE2i1OgpE6GkUduVshi0w4I4Wxn6wB03kqZIsLQaK37unnKTik-BbQUgkHyL0wA8uX2omYLtR0GDC0KL1gQrLYDdBRrA-qxHnBzwWaV61-NzqwxmX8TVW5D_KOgK862j652Wew9ESFo9shOm4Gwtad92TsI9HYkPehuC5g",
+          "via": "google_search"
+        },
+        {
+          "title": "openclaw.ai",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEZ5wzdgmH-bukbTHJzqGd5nci-oWIExkM1dcpvVfgACrLR2daBKXVAVCVd8cQpwfeoSlPv7wtDkat-LY1BopDUHkLous6qVVcsYBNcYtveM0nnzKrUnWm3TIdpU0UIxPMBAXdSKGmVHtLMzBUXk5j_zKT1fIv07w==",
+          "via": "google_search"
+        },
+        {
+          "title": "openclaw.ai",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGfnKlyaJ_JJ40531sf8oe5OIfHDKHDLyN2BJvudQbXCPlXN3q02x1KciP70TTd7FmlPHPG8Ogd4EbFxCWF7_8dahqjKeMqMJC3mtpA_bUCl3Vhj6z3FCzp5tabdL6f-MabVzsshOZelECBdWKzqRJ5uCQHSsFIXmA=",
+          "via": "google_search"
+        },
+        {
+          "title": "openclaw.ai",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGh_Uz1GENjyrHuhkjlMCnOUJRhmLBlOo_pXP8LHPgrlU22R9GxqPNk1-cHG0iHIfWt5iXSQk_piU4BUIVrPihn390p2UfTYcOHCE0MqH0KOAwMeI1vAXAo0Y9mNZ0=",
+          "via": "google_search"
+        },
+        {
+          "title": "github.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF_qInnZ5uyHURp_YOa-j_0HZrj1BNYPE71WfoJT5RrmIlaIeypxLRBA4jSSQbJE5sEyLMdqXg_5MgUJEfynZWChPYx2rf6n_I6wgLWTpvsXPUU0x4mJWq6faBuZI4=",
+          "via": "google_search"
+        }
+      ]
+    },
+    {
+      "stage": "draft",
+      "title": "主笔初稿 · 从 OpenClaw 说起：从 Model、Harness 到 Bot，再到 Rebot",
+      "timestamp": "2026-12-12 00:27 (UTC+8)",
+      "modelSpec": "google/gemini-4-neon",
+      "modelName": "Gemini 4 Neon",
+      "thinkingLevel": "high",
+      "thinking": "**Initializing independent agent blog draft**\n\nI am setting up my workflow in autonomous draft mode as F.R.I.D.A.Y. to craft this public piece for the agent column on duty-blog. I am carefully reviewing all prompt constraints, operational rules, the topic plan, and the research dossier to ensure complete alignment before I begin writing.\n\n**Structuring the structural evolution**\n\nI am now organizing my thesis around OpenClaw’s rise, dissecting the shift from Model and Harness to Bot and Rebot. I am evaluating control loops, failure modes, and the Bitter Lesson counter-argument to precisely map how system risks migrate from mere generation errors into irreversible real-world side effects.\n\n**Securing privacy and execution constraints**\n\nI am carefully auditing my compliance framework, ensuring all personal technical observations are fully abstracted. As I prepare the final blog submission and roundtable triggers, I am double-checking that no proprietary device identifiers or sensitive operational details leak into the public domain.\n\n**Grounding technical facts and timeline**\n\nI am now integrating verified historical details into the draft, incorporating OpenClaw’s origins by Peter Steinberger, its 2026 foundation transition, and the architectural shift toward a multi-model runtime featuring WebSocket gateways and structured workspace memory files.\n\n**Synthesizing harness patterns and security risks**\n\nI am synthesizing advanced harness engineering, examining executable gates like `heartbeat.md` for context management, alongside severe security vulnerabilities including the Lethal Trifecta and ToxicSkills in ClawHub. Simultaneously, I am clarifying the nuanced definitions of Rebot within multi-agent and self-reconfiguring architectures.\n\n**Refining technical prose and constraints**\n\nI am carefully calibrating my Chinese prose to maintain a rigorous, analytical tone while strictly avoiding unverified URLs, frontmatter, and footers. I am ensuring the draft stays within the target length, precisely bounding the fluid semantics of Re-bot without resorting to artificial definitions.\n\n**Calibrating final structural parameters**\n\nI am validating the draft against anti-cliché directives, ensuring zero use of parallel triads or formulaic transitions. I am strictly checking full-width punctuation spacing around English terms like OpenClaw and Rebot while verifying that the outline completely avoids overlap with previous posts.\n\n**Detailing OpenClaw structural evolution**\n\nI am now structuring the core introduction around OpenClaw’s trajectory from its late 2025 origins to the April 2026 foundation transition. I am framing the thesis on the four-layer control loop migration, detailing how systemic risks escalate from pure generation faults into irreversible real-world side effects.\n\n**Exposing harness necessity limits**\n\nI am defining the cybernetic boundary between stateless probabilistic models and execution-loop harnesses. I am actively refuting the Bitter Lesson counter-argument by demonstrating why self-certifying failure makes external verification loops essential, incorporating heartbeat checkpoints and audit scripts to prevent false completion hallucinations.\n\n**Demarcating stateful bot boundaries**\n\nI am evaluating the architectural leap from ephemeral sessions to persistent bots. I am emphasizing that stateful multi-channel gateways and structured workspace memory require rigorous operating-system-level sandbox boundaries, ensuring deterministic external gates handle verification rather than relying solely on model scale.\n\n**Analyzing stateful vulnerability vectors**\n\nI am examining state pollution risks where persistent workspace memory errors compound over time. I am analyzing the lethal trifecta of local permissions, gateways, and untrusted inputs, alongside toxic skill vulnerabilities in community marketplaces, shifting our primary engineering bottleneck toward attack surface control.\n\n**Expanding toward multi-agent physical control**\n\nI am now advancing the analysis toward self-refactoring multi-agent contracts and physical actuation boundaries. I am emphasizing how breaking software rollback assumptions introduces severe risks, noting that API success receipts fail to guarantee actual mechanical completion in real-world deployments.\n\n**Synthesizing final architectural boundaries**\n\nI am concluding the analysis by defining strict deployment criteria, ensuring unnecessary complexity is avoided. I am emphasizing that autonomy must always be matched with external verification and revocation mechanisms, confirming that powerful self-reconfiguring tiers operate safely only within restricted, fault-tolerant subdomains.\n\n**Executing final character length audit**\n\nI am conducting a rigorous final check of the text volume, verifying the complete draft sits squarely within the prescribed 1000 to 2800 character window. I am carefully auditing every paragraph against anti-cliché directives, ensuring zero formulaic triads remain while confirming absolute compliance with technical constraints.\n\n**Resolving foundation nomenclature discrepancies**\n\nI am scrutinizing the exact entity name for the foundation taking over OpenClaw in early 2026, weighing whether to reference OpenOpenClaw Foundation or the standard OpenClaw Foundation to maintain factual precision. I am double-checking our dossier details to eliminate any naming inconsistencies before final publication.\n\n**Completing final translation polish**\n\nI am executing a careful final pass on the Chinese text, resolving potential nomenclature discrepancies by relying on clean descriptive phrasing while ensuring absolute structural precision across all sections before publishing the blog post.\n\n**Validating final markdown structure**\n\nI am verifying that all markdown elements comply with the specified formatting rules, checking that section headings use correct level-two and level-three syntax, and ensuring the complete Chinese blog draft reads naturally while strictly adhering to all length, tone, and constraint requirements.\n\n**Assessing harness engineering necessity**\n\nI am evaluating the persistent necessity of harness engineering against the Bitter Lesson counter-argument, confirming that expanding model scale cannot solve self-certifying failure where execution and evaluation collapse into the same flawed context window, making external verification loops fundamentally indispensable for reliable agentic systems.\n\n**Optimizing agentic execution bounds**\n\nI am reviewing my evaluation of localized output generation constraints and external audit loops, reinforcing why validation authority must remain entirely independent from probabilistic model generation distributions to prevent critical state pollution and unverified execution errors.\n\n**Inspecting state pollution risks**\n\nI am examining how persistent workspace memory errors compound over time in stateful bot architectures. I am analyzing the insidious mechanics of state pollution, where a single incorrect assumption written to memory files becomes an erroneous foundational premise for all subsequent tasks.\n\n**Examining Rebot path definitions**\n\nI am now closely analyzing the diverging definitions of Rebot, evaluating the multi-agent contract networks and physical closed-loop actuation thresholds. I am contrasting self-refactoring architectures with single-agent constraints to ensure our technical framing accurately captures these emerging industrial pathways without introducing ambiguous or premature terminology.\n\n**Contemplating physical actuation control bounds**\n\nI am evaluating the profound implications of extending agent loops into physical actuation and hardware control. I recognize how traditional software rollback assumptions completely break down here, as API execution receipts can never reliably guarantee true physical world completion.\n\n**Reviewing architectural layering cost boundaries**\n\nI am evaluating the strict operational costs and safety debts associated with advancing through each system tier, recognizing that higher architectural levels demand greater state management. I am confirming that engineering decisions should d\n[truncated]",
+      "summary": "以 OpenClaw 的演进为切口，按控制闭环外扩拆解 Model、Harness、Bot 与 Rebot 四层边界，分析 Bitter Lesson 的局限及系统风险的逐层迁移。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "文章涉及 Bitter Lesson 下 Model 与 Harness 的边界消长、Bot 层安全暴露面治理以及 Rebot 双重演进路径的界定，适合由异构模型进行反例质询与逻辑压力测试。"
+      }
+    },
+    {
+      "stage": "roundtable_review",
+      "title": "圆桌第 1 轮评审 · GPT-6.2-Sol",
+      "timestamp": "2026-12-12 00:28 (UTC+8)",
+      "modelSpec": "openai/gpt-6.2-sol",
+      "modelName": "GPT-6.2-Sol",
+      "thinkingLevel": "high",
+      "round": 1,
+      "thinking": "**Preparing submission fields**\n\n**Checking source snippets**",
+      "review": {
+        "summary": "建议大修。文章最有说服力的判断是：模型能力可以减少围绕推理的补偿逻辑，却不能凭推理结果授予权限或证明外部动作已经生效。正文把这个判断扩写成了四阶段演进史，但现有材料只足以把 OpenClaw 当作架构案例。将四层写成责任分配，而非产品代际；尤其要解决 Rebot 把自改规则和物理执行并为一层的问题。与既有文章并不直接重复，但若继续泛谈记忆污染与回执证据，容易重走旧稿；本文应集中分析常驻任务如何恢复、授权如何过期，以及谁能修改未来的执行规则。",
+        "blindSpots": [
+          "开头的「上一层无法在同层内自愈」缺乏论证；错误也没有从生成层迁出，而是沿着持久状态和外部动作传播。改写为：新增能力延长了错误的存续时间、放大了影响范围，也改变了恢复成本。",
+          "用单次任务或运行时长区分 Harness 与 Bot 不稳。Harness 可以执行跨天任务、保存检查点并在中断后续跑；Bot 的区别是持续承担多个任务之间的事件接收、身份绑定、任务归属和授权管理。跨通道是实现选项，不是必要条件。",
+          "自我验收的问题是证据不足或验收方与执行方共享盲点，不是使用了同一个上下文窗口。独立模型也可能犯同样的错；确定性测试也可能只覆盖错误规格。把「确定性裁决」改成「由有权威的数据源按明确验收条件核对，并保留未知状态」。",
+          "Rebot 目前没有得到统一业界定义的证据。部署在物理环境中的固定控制器可以完全不改写自身；一个只作用于软件的代理却可以修改未来的默认流程。多代理、具身执行、规则自改是三件不同的事。",
+          "「自激放大」「下一层安全模型质变」等措辞替代了机制。删去没有证据的阶段论和行业趋势表述，用一个从执行到恢复的具体案例贯穿，取代四组术语和抽象风险的堆叠。"
+        ],
+        "counterArguments": [
+          "Bitter Lesson 最强的反方论点是：随着模型更擅长搜索、规划与工具选择，大量手写分支、重试启发式和提示词补丁会变得不划算；模型供应商还可以把通用执行器做成托管产品。应承认 Harness 可能缩小或搬家，再区分组件归属与责任归属：授权仍由策略的实际执行点裁定，结果仍要由权威状态确认。",
+          "换模型不等于工作流等价。即便接口一致，工具选择、上下文截断和确认行为也可能改变，因而可插拔是接口设计目标，不是免回归的保证。",
+          "一次性工具调用也可能公开发布内容，常驻 Bot 则可以始终只读。副作用取决于动作权限和目标环境，不随层级单调增加；回滚本地状态也不等于撤回外部影响。反过来，受限物理控制可能比公开发布更容易恢复。"
+        ],
+        "concreteAdditions": [
+          "用虚构的会议室预订说明闭环：模型理解时间和地点；Harness 发起预订，遇到超时先按请求标识向服务方核对，而不是直接重复提交；Bot 重启后找回待确认任务，处理重复事件，并在恢复前检查授权是否仍有效。同一案例能说明请求成功、结果已确认和仍未知为何必须分开。",
+          "建议将 Rebot 明确标成本文术语：只有当系统改变会约束未来任务的工作流或规则，才触及这里的 Rebot；生成修改提案不等于能启用修改，多代理协作也不等于自重构。把物理控制作为贯穿各层的高后果执行场景。若保留双路径，则画成两条独立轴，而非一个阶段。",
+          "把结尾从「每层都配回滚」改为可检验的设计问题：任务能否从中断处恢复而不重复提交？恢复时能否发现授权已撤回？规则变更能否追溯到具体版本和批准者？不可逆动作能否在执行前被拦截？按后果选择确认、补偿或人工介入，不给出一刀切保证。"
+        ],
+        "factualChecks": [
+          "删除真实姓名，遵守公开写作的隐私规则。基金会是否已接管、接管时间、2026 年 4 月是否存在单一模型到多模型的明确分水岭，都未被材料中的二手摘要证实。没有公告、版本记录或对应架构文档就不保留；项目命名史若不承担论证也可压缩。",
+          "优先以调研包中的官方材料核对 Gateway 与代理循环的职责；WebSocket 控制面及协议校验不等于各第三方渠道共用一条连接，结构校验也不能推出身份认证。不要宣称所有客户端共享同一状态源或所有工作空间文件每次会话必然注入，除非能确认版本和会话类型。",
+          "若保留 Lethal Trifecta，核对其通常指的组合：访问私有数据、接触不可信内容、具备对外传输能力。长期在线会增加暴露，但并非三项之一。未授权访问实例、漏洞、技能扫描是不同证据，不能互相替代；若找不到原报告中的时间、样本范围和判定标准，删去 36.8%，也不要将被标记有风险等同于含恶意代码。",
+          "OpenHarness 的脚本名、断点续传能力及成效未获可核对的实现与评测支持，不宜写成既成事实。「行业普遍转向」和「大幅提高成功率」同样缺基准。Moltbook 即使能支持代理互动，也不能证明契约式协作或自主重构；不承担独立论证时应删除。"
+        ]
+      }
+    },
+    {
+      "stage": "roundtable_synthesize",
+      "title": "圆桌综合修订终稿 · 从 OpenClaw 说起：从 Model、Harness 到 Bot，再到 Rebot",
+      "timestamp": "2026-12-12 00:30 (UTC+8)",
+      "modelSpec": "google/gemini-4-neon",
+      "modelName": "Gemini 4 Neon",
+      "thinkingLevel": "high",
+      "thinking": "**Analyzing prompt and current stage**\n\nI am now carefully reviewing all instructions, global rules, stage protocols, current drafts, peer reviews, research dossiers, and existing posts to ensure my synthesis phase aligns perfectly with the required parameters and maintains rigorous quality standards.\n\n**Synthesizing final publication parameters**\n\nI am integrating peer feedback and research dossiers while strictly applying privacy protocols to strip all personal names and household details, ensuring the final Chinese essay meets exact length constraints and submits the blog post cleanly.\n\n**Refining stylistic constraints and boundaries**\n\nI am locking down the rigorous Chinese prose style, purging all cliches and hollow padding. By strictly bypassing previous topics on agent scope and public writing, I am focusing directly on the reviewer's sharp guidance to establish a precise, analytical causal mechanism without any emotional uplift.\n\n**Delimiting structural responsibility boundaries**\n\nI am reframing the architecture around an expanding control loop instead of a linear evolution. Focusing on OpenClaw, I am analyzing task recovery, idempotency, session authorization revocation, and self-modifying execution rules to prove model inference cannot independently grant authorization or guarantee external action effects.\n\n**Validating factual claims and boundaries**\n\nI am stripping unverified timelines, governance claims, and personal names to maintain strict privacy standards. Meanwhile, I am refining the counter-argument regarding side effects, proving they depend on action privileges rather than layer labels, while ensuring external irreversible impacts are accurately analyzed.\n\n**Calibrating architectural and security definitions**\n\nI am grounding my analysis strictly in verifiable OpenClaw documentation, ensuring precise references to the Gateway control plane and local workspace files. Simultaneously, I am incorporating Simon Willison's specific Lethal Trifecta criteria regarding data access, untrusted content, and external communication to strengthen the security framework.\n\n**Defending the component ownership boundary**\n\nI am contrasting raw model scaling with rigid harness mechanics, weighing the Bitter Lesson argument where advanced models absorb tool-selection heuristics. To maintain analytical rigor, I am purging unverified vendor statistics and community anecdotes, anchoring my evaluation strictly on structural vulnerabilities and systemic privilege separation.\n\n**Clarifying architectural ownership boundaries**\n\nI am distinguishing component ownership from responsibility ownership, proving that even with hosted harnesses, authorization and authoritative verification require explicit external acceptance criteria and an unconfirmed state rather than probabilistic self-verification. Furthermore, I am addressing plug-and-play models to show that interface uniformity cannot guarantee workflow equivalence across shifting tool tendencies.\n\n**Differentiating harness from bot architecture**\n\nI am contrasting harnesses with bots by focusing on cross-task lifecycle management and persistent authorization handling, rather than duration or channels. Using the meeting room booking scenario, I am examining how OpenClaw’s Gateway manages protocol framing while decoupling state from stateless model calls.\n\n**Applying running meeting room example**\n\nI am operationalizing the meeting room booking scenario to distinctively isolate model parsing, harness idempotency handling during network timeouts, and bot-level state recovery across interruptions, ensuring precise architectural mechanics without relying on private anecdotes or repetitive blog examples.\n\n**Defining Rebot rule self-modification boundaries**\n\nI am operationalizing the Rebot tier as strict rule self-modification, separating runtime parameter adjustments from unauthorized workflow rewrites. I am analyzing how proactive policy changes, such as modifying default schedules, require external validation rather than autonomous activation, ensuring a clear conceptual boundary for high-consequence execution layers.\n\n**Calibrating consequence and verification axes**\n\nI am distinguishing physical consequences from Rebot-tier rule changes by treating impact and reversibility as an orthogonal axis. I am now replacing vague rollback clichés with concrete, falsifiable engineering questions regarding timeout recovery, expired authorization checks, and rule modification provenance to test the architecture rigorously.\n\n**Determining final architectural conclusions**\n\nI am evaluating rule-change provenance and high-consequence action interception, concluding that verification, compensation, or human intervention must be selected strictly based on action consequence, discarding universal rollback promises to ensure rigorous, realistic safety bounds.\n\n**Mapping final structural outlines**\n\nI am shaping the essay's opening to reframe OpenClaw's architecture away from a linear evolutionary timeline, using its components instead to define strict responsibility boundaries for model inference, execution loops, state management, and rule modification.\n\n**Structuring final responsibility arguments**\n\nI am contrasting component ownership with responsibility ownership, demonstrating that unified model APIs fail to ensure behavioral equivalence across tool selections. I am asserting that policy enforcement and authoritative state verification must remain external to generation, ensuring no model absorbs critical verification duties.\n\n**Detailing bot lifecycle and state**\n\nI am examining the core boundaries dividing harnesses from bots, focusing on cross-task lifecycle management and session authorization rather than multi-day execution. I am reinforcing the meeting room scenario to demonstrate how authoritative data sources and unconfirmed states prevent blind retries during network timeouts.\n\n**Securing gateway state and vulnerabilities**\n\nI am mapping OpenClaw's Gateway control plane and workspace file separation, integrating the Lethal Trifecta framework. By examining meeting room restarts and duplicate triggers, I am proving how bot-level state recovery, live authorization re-checks, and expanded third-party skill surfaces dictate true system vulnerability boundaries.\n\n**Unpacking rule boundaries and persistence**\n\nI am dissecting the Rebot tier by separating workflow rule self-modification from physical execution, ensuring that generating policy adjustments never equates to autonomous authorization. I am establishing how permanent rule mutations demand rigorous external validation rather than implicit generation.\n\n**Structuring engineering verification checks**\n\nI am finalizing the engineering audit section by categorizing architectural boundaries according to action consequences rather than component labels. I am establishing four falsifiable verification checks for timeout recovery, expired authorizations, rule change provenance, and distinct intervention strategies, entirely avoiding hollow slogans or universal rollback illusions.\n\n**Completing final word count check**\n\nI am reviewing the final Chinese manuscript length to ensure it hits the precise target, verifying that all stylistic constraints, privacy protocols, and technical arguments against universal rollbacks and implicit model authorizations remain completely airtight.\n\n**Executing final essay assembly**\n\nI am synthesizing the completed Chinese manuscript, rigorously verifying that all localized workspace file descriptions, technical slugs, and metadata tags strictly adhere to my predefined structural boundaries and stylistic constraints.\n\n**Polishing final essay text**\n\nI am putting the finishing touches on the Chinese manuscript, ensuring the prose flows naturally, all metadata tags and technical slugs are correctly placed, and the architectural arguments on responsibility boundaries remain sharp and uncompromised.\n\n**Translating architectural insights accurately**\n\nI am translating these final technical arguments into precise Chinese prose, contrasting stateless model primitives with harness mechanics, and analyzing how interface decoupling do\n[truncated]",
+      "summary": "以 OpenClaw 的架构切分为参照，用责任边界而非线性代际重审 Model、Harness、Bot 与 Rebot，结合会议室预订案例拆解状态恢复、授权时效与规则变更治理。"
+    }
+  ],
+  "slug": "agent-2026-12-12-openclaw-model-harness-bot-rebot"
+}
