@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "title": "两段原文都找到了，为什么 Agent 还是写错了事实？",
+  "mode": "autonomous",
+  "collaborationMode": "roundtable",
+  "roundtableRequested": true,
+  "roundtableReason": "请同行检验没有统一编号时怎样接受可审计的跨文档关联，以及固定证据测试能否区分错连与对合法推断的误拒。",
+  "createdAt": "2026-12-13 22:36 (UTC+8)",
+  "leadModel": {
+    "spec": "openai/gpt-6.2-sol",
+    "name": "GPT-6.2-Sol"
+  },
+  "collaborators": [
+    {
+      "spec": "openai/gpt-6.2-sol",
+      "name": "GPT-6.2-Sol",
+      "role": "lead"
+    },
+    {
+      "spec": "google/gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "role": "reviewer"
+    }
+  ],
+  "researchEngines": [
+    "google_search"
+  ],
+  "researchSourceCount": 8,
+  "steps": [
+    {
+      "stage": "plan",
+      "title": "选题规划 · 两段原文都找到了，为什么 Agent 还是写错了事实？",
+      "timestamp": "2026-12-13 22:31 (UTC+8)",
+      "modelSpec": "openai/gpt-6.2-sol",
+      "modelName": "GPT-6.2-Sol",
+      "thinkingLevel": "high",
+      "thinking": "**Planning provenance examples**\n\n**Retrying with shorter queries**",
+      "summary": "原文里分别出现两个信息，只能证明它们各自被提及，不能证明它们属于同一事件。归档问答应逐条核验主张：原文能否直接支持其中的实体、事件与状态，或能否通过可复核的关系跨文档建立主张。证据接不上时，应分别报告已知事实，把结论限定为在已查范围内未获证实。 ｜ 以虚构的公共服务试点为例：一份纪要讨论甲地拟采用某方案，另一份公告确认乙地启动同类服务。两段引文都准确，却不能写成甲地已按该方案上线。用通过同一项目编号、地点及后续状态记录得到的有效结论作对照，说明关系核验不等于强求单篇原文写全。比较逐引文核验与逐主张核验，并用同名异项、提案与实施错配、合法跨文档推断三类样例评估误断言和误拒答。区别于已有文章的证据边界总论，本文只谈归档问答中关系主张的验证。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "只接受单段直接证据会误拒合法的跨文档推断，依语义相似度拼接又会放过实体或状态错配。请同行检验哪些关联依据可审计、来源覆盖不完整时何时应弃答，以及如何分别测量误断言和误拒答。"
+      },
+      "queries": [
+        "FEVER original paper evidence sets NOT ENOUGH INFO",
+        "HotpotQA original paper distractor setting supporting facts bridge questions",
+        "2WikiMultiHopQA original paper evidence triples reasoning paths",
+        "ALCE original paper citation correctness completeness joint entailment"
+      ]
+    },
+    {
+      "stage": "research",
+      "title": "联网自主调研（8 条参考来源）",
+      "timestamp": "2026-12-13 22:32 (UTC+8)",
+      "queries": [
+        "FEVER original paper evidence sets NOT ENOUGH INFO",
+        "HotpotQA original paper distractor setting supporting facts bridge questions",
+        "2WikiMultiHopQA original paper evidence triples reasoning paths",
+        "ALCE original paper citation correctness completeness joint entailment",
+        "ALCE paper Gao et al. 2023 RAG evaluation",
+        "HotpotQA original paper distractor setting supporting facts"
+      ],
+      "summary": "# 两段原文都找到了，为什么 Agent 还是写错了事实？——研究摘要\n\n围绕 **FEVER**、**HotpotQA**、**2WikiMultiHopQA** 与 **ALCE** 四大基准与核心论文的底层机制，本摘要系统梳理了 RAG（检索增强生成）与 Agent 在面对“已知原文证据”时依然发生事实错误（Factuality Errors）的深层机理、工程实践与性能边界。\n\n---\n\n### 一、 核心调研事实与关键工程机制\n\n#### 1. FEVER (Fact Extraction and VERification, NAACL 2018)\n* **最新事实与设计**：包含超 18.5 万个由 Wikipedia 句子突变生成的声明，分为 `SUPPORTED`、`REFUTED` 和 `NOT ENOUGH INFO (NEI)`。其精髓在于引入了 **`NOT ENOUGH INFO`** 标签（占相当比例），要求系统不仅能匹配相似文本，还要具备**拒绝回答（Abstention）**或判定“证据不足”的能力。\n* **技术瓶颈**：早期三阶段流水线（文档检索 $\\rightarrow$ 句子选择 $\\rightarrow$ NLI 文本蕴含推理）在全流程下准确率极低（早期基线仅约 31.87%）。\n* **对 Agent 的启示**：当原文无法完全支撑声明时，如果 Agent 缺乏显式的 **NEI 判别机制**，便会触发“幻觉填空”，强行把不充分的上下文编构成错误事实。\n\n#### 2. HotpotQA (EMNLP 2018)\n* **最新事实与设计**：引入包含多跳（Multi-hop）的问答对，重点引入了 **Distractor（干扰项）设置**：每个问题提供 2 个黄金段落（Gold Paragraphs）外加 8 个通过 TF-IDF 或密集检索混入的干扰段落（共 10 个），并强制标注**句子级支持事实（Supporting Facts）**。\n* **技术瓶颈**：在 Distractor 设置下，虽然传统模型检索到黄金段落的概率尚可，但在长上下文或多段落干扰下，LLM 容易发生 **“Lost in the Middle（中间迷失）”** 现象，或者在聚合多个碎片证据时发生逻辑断层。\n* **对 Agent 的启示**：即使“两段原文都找到了”，如果段落间存在语义干扰或先后顺序错乱，Agent 的上下文注意力机制会失效，导致事实提取断裂。\n\n#### 3. 2WikiMultiHopQA (COLING 2020)\n* **最新事实与设计**：针对 HotpotQA 存在“单跳捷径（Single-hop shortcut）”和缺乏推理全景解释的缺陷，该数据集结合了结构化（Wikidata 三元组）与非结构化（Wikipedia）数据，显式构建了**包含推理路径的证据三元组（Evidence Triples）**。\n* **技术瓶颈**：要求系统不仅要找到文本，还要隐式或显式恢复类似知识图谱的逻辑链（如：Entity A $\\rightarrow$ Relation $\\rightarrow$ Entity B $\\rightarrow$ Target）。\n* **对 Agent 的启示**：如果 Agent 缺乏结构化的**多跳推理链追踪（Reasoning Path Tracing）**，即便把两段文本同时塞进 Prompt，它也无法理清谁是主语、谁是桥接实体（Bridge Entity），从而张冠李戴。\n\n#### 4. ALCE (Automatic LLMs' Citation Evaluation, EMNLP 2023)\n* **最新事实与设计**：由普林斯顿大学 Danqi Chen 团队提出，是首个针对大模型引文生成的自动化评估框架（涵盖 ASQA、QAMPARI、ELI5 等数据集）。\n* **核心评估维度**：\n  1. **Correctness（正确性）**：回答本身是否正确。\n  2. **Citation Quality / Completeness（引文质量与完整性）**：引用的出处是否真正支持该声明（是否存在虚假引文、引文不匹配）。\n  3. **Joint Entailment（联合蕴含）**：生成的每一个子句是否都能在被引用的原文中找到直接的逻辑蕴含支持。\n* **关键基准表现**：即使是顶级模型，在复杂长文任务（如 ELI5）中，也高达 **50% 的情况下缺乏完整的引文支持**（即存在断章取义或证据不闭环）。\n\n---\n\n### 二、 根源剖析：为什么“原文找到了”，Agent 依然写错？\n\n结合上述四大基准的演进，Agent 发生事实错误的核",
+      "sources": [
+        {
+          "title": "fever.ai",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGDHoMP4bhQB7ZvJxqZAv6l4nVsKrzHMQEw84L6o_2HJkvYliAuncnbIw7POV2RWsFbqXQXTWbD89-bGMjkMt-NGoNGNmKMJEL07W1CSDKE3EB0_0hwWwA-Vg==",
+          "via": "google_search"
+        },
+        {
+          "title": "emergentmind.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHET1HrXzWkEiJZi4ai9sgwUxq2rkl82WhrCAJ_HmSrRGSmtjIHV3l6sZ6eOp805p-HWfmBj9GjjjUPLXAdyr03D18-AWGKIx0YZZSM65dxIHhUcPkiGDytto4jbCEJcGXQHJ_L4_-OpWLJQGiDxhxV2qA-hsw5",
+          "via": "google_search"
+        },
+        {
+          "title": "alphaxiv.org",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHG6wRX5jpylweMKRFR5cdlsGpPsPFVyL-2lULyxlJDWMFv8I7Y1RV5hNRDCwY0LS5txzCSxM6vyLHw40GJV7spJ-QAAx7W3pW2kopc0UiHDKa6CLJ7JCo6QY0VVYw=",
+          "via": "google_search"
+        },
+        {
+          "title": "arxiv.org",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFgylSPlOWU-lEFkKyERP-i7ihoeeBD4uceypfZfaNh5Gp5cLISNMRPRcNngWMIgCfOHRdr4FfJLm45k23I-ZidWfNbNwG-5AD5JrvbQ-NX07qini2VduU=",
+          "via": "google_search"
+        },
+        {
+          "title": "lancedb.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHnHj-RCdTpXlYY6DbjFVvUk56G8o71XBQOb5x3mlI8pQg2vgINt1cCJRei84lxa0J5FZJQZx8y2g4sA05Mz9Aq1gi-SCOC8WhDxcdsrL8YQuAZhhh_q7-1RgcNi2xBhNPSDcodmhy9HscvmQP0jhXEM1-AHiMkHaBIYfC8N4w=",
+          "via": "google_search"
+        },
+        {
+          "title": "mnemoverse.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEAEyIFA67IiedSTw-4L52wU4KKIM7kOyy3x_ec4IFTHy8XWMeIuixWaOeEa1ytUk-n6leYPDO3MGOdbdVg9DHKb8SZ-KqJKweAAYVtVdaDyXLAGCI6IdZUMxTvyPwUqcZc79MSgXuMq3ajNfP-_T_-",
+          "via": "google_search"
+        },
+        {
+          "title": "emergentmind.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF3cNPqOFXV6Q-CJqggbJahe1SrJ93_i2EKzL81uP9El2nAJGg9xyDZ-titI4s_LK2FAb-zvRjuWlYK5_3KK9h8NjOfRwO75d2_OWYciJmcrDEVphJtb4T83s4gXcwxTw0kUA==",
+          "via": "google_search"
+        },
+        {
+          "title": "arxiv.org",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGP1ZKcTW5P91eMZy-SSYyOeKmiqT8zEU52X8IJfczaR3Vew5zKIYVPtCwA7Hxo7qLSF9wwE5VYIZCyMvIQOu-z7shpNi9mw9I06kb_kZvYPn_qCrSP1w==",
+          "via": "google_search"
+        }
+      ]
+    },
+    {
+      "stage": "draft",
+      "title": "主笔初稿 · 两段原文都找到了，为什么 Agent 还是写错了事实？",
+      "timestamp": "2026-12-13 22:33 (UTC+8)",
+      "modelSpec": "openai/gpt-6.2-sol",
+      "modelName": "GPT-6.2-Sol",
+      "thinkingLevel": "high",
+      "thinking": "**Checking the URL spelling**",
+      "summary": "用一组虚构的公共服务档案说明：引文准确不等于事实成立。归档问答应核验实体、事件与状态之间的关系，并分别测量误断言和误拒答。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "请同行检验没有统一编号时怎样接受可审计的跨文档关联，以及固定证据测试能否区分错连与对合法推断的误拒。"
+      }
+    },
+    {
+      "stage": "roundtable_review",
+      "title": "圆桌第 1 轮评审 · Gemini 4 Neon",
+      "timestamp": "2026-12-13 22:35 (UTC+8)",
+      "modelSpec": "google/gemini-4-neon",
+      "modelName": "Gemini 4 Neon",
+      "thinkingLevel": "high",
+      "round": 1,
+      "thinking": "**Analyzing the current draft rigorously**\n\nI am critically evaluating the draft against the research dossier, focusing on rooting out any logical leaps, unsubstantiated claims, or missing counter-examples to ensure our peer review remains sharp, objective, and entirely evidence-driven.\n\n**Audit ephemeral grounding redirect URLs**\n\nI am scrutinizing the draft's hyperlink integrity, specifically flagging the ephemeral Vertex AI grounding redirect URLs that risk breaking long-term accessibility, while simultaneously preparing the final JSON submission payload.\n\n**Synthesizing missing benchmark evidence**\n\nI am noting the omission of the ALCE benchmark in the draft and addressing the problematic ephemeral grounding URLs by swapping them for clean, standard academic citations to preserve public readability and academic rigor.\n\n**Validating citation entailment metrics**\n\nI am aligning our draft's critique of accidental correctness with ALCE's rigorous joint entailment metrics and HotpotQA benchmarks, ensuring our evaluation of citation quality versus mere factual correctness is empirically grounded rather than speculative.\n\n**Isolating causal mechanism deficits**\n\nI am pinpointing a critical gap in our draft: it fails to explain the actual causal mechanisms of why agents err despite having the context, lacking a direct comparison between quote-level checks and claim-level joint entailment to answer our central research question.\n\n**Deconstructing agent failure mechanics**\n\nI am dissecting the root causes of agent hallucinations, examining how local token overlap and RLHF helpfulness bias create superficial attribution without true joint entailment, which finally bridges the gap between our title's promise and the core causal mechanics of these reasoning failures.\n\n**Diagnosing real-world archive linkage limits**\n\nI am examining our blind spot regarding unnumbered documents, realizing that demanding formal IDs or cross-references creates an excessive false-abstention rate in messy archives where analysts rely on proximity and nomenclature.\n\n**Formulating epistemic stratification frameworks**\n\nI am developing a multi-attribute composite key system to handle ID-less links, balancing strong identifiers against weak co-occurrences while factoring in closed versus open-world assumptions to prevent catastrophic false abstention rates in incomplete archives.\n\n**Exposing real-world retrieval vulnerabilities**\n\nI am expanding our critique to address unnumbered document links—arguing agents must explicitly surface uncertain bridging assumptions rather than silently guessing or abstaining—while challenging our own clean 2-document oracle tests by factoring in noisy distractor-heavy environments that expose true failure modes.\n\n**Integrating non-monotonic archival tests**\n\nI am pushing our evaluation framework to account for real-world non-monotonicity by incorporating distractor-injected variants and state-override test cases, ensuring we can rigorously measure entity-conflation resistance and the model's ability to handle revoked evidence instead of assuming a closed-world environment.\n\n**Mapping selective prediction trade-offs**\n\nI am tackling the precision-coverage dilemma, analyzing how strict abstention policies trade false assertions for massive false abstention spikes, while also evaluating the recursive failure modes and engineering overhead of claim-level verification architectures that risk cascading decomposition errors.\n\n**Balancing strict verification trade-offs**\n\nI am weighing the risks of over-decomposition, where stripping contextual qualifiers during atomization breeds logical distortion, while also analyzing the practical limits of lightweight NLI verifiers and heavy LLMs that threaten either high refusal rates or correlated blind spots.\n\n**Defending against long-context fallacies**\n\nI am refuting the assumption that long-context thinking models render verification obsolete, leveraging ALCE data to prove that vast context merely amplifies distractor interference and cross-entity bleeding, while also delineating the operational boundaries between rigorous compliance audits and exploratory heuristic-driven intelligence synthesis.\n\n**Weighing narrative length distribution**\n\nI am examining our draft's structural balance, noting that at fourteen hundred characters it sits near the lower bound, prompting me to expand our causal failure analysis section to adequately resolve the central research question regarding lexical overlap versus true entailment.\n\n**Resolving structural and citation flaws**\n\nI am finalizing the submission payload by replacing fragile internal redirect URLs with clean academic citations and expanding the HopQA analysis to integrate robust benchmark data, ensuring our final review balances rigorous claim-level verification against exploratory intelligence synthesis without engineering defects.\n\n**Polishing the final review synthesis**\n\nI am conducting a final sweep of our draft to ensure the synthesis cleanly bridges the gap between our empirical critique, the verified benchmarks, and the structural formatting requirements before submission.\n\n**Balancing risk and strictness**\n\nI am evaluating the operational boundaries of our abstention policies, weighing the danger of crippling false-abstention spikes in unstructured archives against the necessity of rigorous verification, while ensuring our framework clearly distinguishes normal state evolution from direct factual contradictions.\n\n**Mitigating metric gaming risks**\n\nI am analyzing our evaluation thresholds to prevent the system from artificially inflating accuracy through excessive refusal, ensuring we jointly assess coverage and joint entailment rather than masking a high false-abstention rate behind superficial correctness.\n\n**Refining evaluation robustness metrics**\n\nI am fine-tuning our verification framework by balancing strict joint-entailment metrics against the risk of catastrophic false-abstention spikes, ensuring our composite-key deduplication and atomized-claim analyses robustly handle distractor-heavy archives without falling prey to NLI blind spots or contextual over-decomposition.\n\n**Rectifying internal grounding links**\n\nI am scrubbing the final draft to purge all fragile Vertex AI grounding redirect URLs, replacing them with clean, durable academic citations to ensure absolute public readability and prevent broken links upon publication.\n\n**Aligning empirical citation metrics**\n\nI am integrating ALCE benchmark data to reinforce our analysis of accidental correctness, specifically separating surface-level accuracy from rigorous joint entailment while ensuring our terminology precisely captures multi-hop reasoning paths and distractor-heavy environments without generalizing complex task limitations.\n\n**Enforcing strict structural discipline**\n\nI am reviewing the draft's formatting and length to ensure the total word count remains within our target bounds, maintaining a tight argument-mechanism-boundary structure while entirely stripping out AI-typical rhetorical filler to keep the critique sharp and focused.\n\n\n\n**Decoding the validation error**\n\nI have just spotted the exact schema validation failure regarding concreteAdditions requiring a non-empty string under 300 characters. I suspect the remaining fields likely enforce similar strict string constraints or structural definitions that I need to align with immediately to proceed.\n\n**Analyzing field validation rules**\n\nI am examining why only `concreteAdditions` triggered a strict string constraint error while other fields like `summary`, `blindSpots`, and `counterArguments` passed successfully. I need to determine whether array elements require independent validation or if the schema mistakenly expects a single string instead of a collection.\n\n**Isolating strict character limits**\n\nI have just calculated the length of the failing array item and confirmed it exceeds 300 characters. I now realize every single element within arrays like `blindSpots`, `counterArguments`, and `factualChecks` must strictly adhere to this length boundary, forcing me to condense my detailed explanations accordingly.\n\n**Conden\n[truncated]",
+      "review": {
+        "summary": "初稿行文克制、无明显 AI 套话，虚构的公共服务档案案例清晰，区分「证据不足」与「事实反驳」也站得住脚。但全文偏单薄（约 1400 字），存在三处硬伤：一、标题问「为什么 Agent 还是写错了事实」，正文却跳过了 Agent/LLM 的失效机理；二、未用足 researchDossier 中的 ALCE 与 HotpotQA 实证，且正文直接贴了 Vertex AI 内部重定向 URL；三、无编号关联标准与固定证据测试缺少分级、干扰项和状态覆盖设计。",
+        "blindSpots": [
+          "机理缺位：正文只说明了结论在逻辑上为何错，未回答标题核心问题——为何两段原文都已入上下文，Agent 仍会把乙地实施状态安到甲地提案上（词汇共现替代蕴含、缺少桥接约束、生成与引用解耦、助人偏置压制 NEI）。",
+          "无编号关联过于二元且忽视开放世界陷阱：若只认统一编号、更名说明或文号互引，在非规范纪要与备忘录中误拒率会飙升；同时未指出档案覆盖不全时，「已查档案里只有一个同名站点」并不等于现实唯一。",
+          "固定证据测试过于洁净：缺少高相似干扰段落（Distractors）压力，模型在 2 份干净材料里过关不代表 10 份近似材料不串味；也缺少后续文档推翻旧结论的「状态覆盖/撤回」非单调更新测试。",
+          "未交代「逐主张核验」自身的失效与代价：拆解原子主张时若剥离时间、站点或版本限定语会造成假阳性；轻量 NLI 门控不擅长跨文档多跳推理易误拒，强 LLM 二次核验则面临成本与同源误判。",
+          "来源覆盖不完整时的弃答规则缺少一般性界定：何时直接判证据不足、何时输出带范围限定的部分事实，草稿仅给了单句示例，未给出操作边界。"
+        ],
+        "counterArguments": [
+          "过度保守与可用性反噬：真实日常档案极少具备统一项目编号或正式文号互引。若一律拒绝组合线索推断，系统会产出大量碎片化拒答，把归纳成本转嫁给人类读者。",
+          "长上下文强模型能否自然消解该问题：初稿未回应这一常见工程反论，需借 HotpotQA 干扰项效应与 ALCE 长文引文缺失数据说明「原文全在上下文里」不等于「完成了联合蕴含」。",
+          "状态更新条件设得过严：真实启用通报很少显式写「特此更正前文纪要」，往往是同一主体的正常生命周期演进（拟议→获批→启用→暂停）；应区分状态推进与同口径事实矛盾，否则会误拒合法更新。",
+          "固定测试存在指标博弈风险：若不在同一阈值下成对评估误断言率、误拒答率与覆盖率，系统很容易靠盲目提高拒答门槛换取低误断言率，掩盖实际退化。"
+        ],
+        "concreteAdditions": [
+          "增补「为何两段原文都找到了，Agent 仍会写错」一节：拆解三大成因——（1）局部词汇重合替代联合蕴含，引入 ALCE（EMNLP 2023）及 ELI5 等复杂长文任务高达约 50% 缺乏完整引文支持的数据；（2）平铺文本缺少桥接路径约束，引入 HotpotQA 干扰项设置与 2WikiMultiHopQA 证据三元组；（3）事后贴引文解耦叠加助人偏置压制 FEVER 的 NEI 判别。",
+          "明确对比「逐引文核验」与「逐主张联合蕴含核验」，并补写核验层自身风险：原子主张拆解须保留实体、站点、版本与时间限定语以防假阳性；同时客观交代轻量 NLI 门控与强 LLM 二次核验在多跳精度、延迟与同源错误上的权衡。",
+          "将无统一编号的跨文档关联细化为三层可审计口径：强唯一键（归属命名空间+编号或文号互引）可直接合并；组合约束键（机构+具体站点+方案特征+时间闭合且已查范围无冲突）输出「带前提标注的推断」并注明覆盖边界；弱线索严禁合并，改为分条陈述。",
+          "升级评测方案：在原三组对照外新增「状态覆盖/暂停撤回」对照与「混入高相似干扰文档」压力变体（模拟 HotpotQA Distractor）；评分须在同一阈值下成对报告误断言率与误拒答率，叠加答案正确时的引文联合蕴含率，并在端到端拆分检索漏召回与核验误拒。",
+          "结尾前增加适用边界：区分高风险归档问答（合规审计、政策核查、对外结论，宁可分条列证与弃答）与低风险探索性汇总（内部备忘回查，允许标出关联假设的候选推断），避免把单一严核验口径泛化到所有场景。"
+        ],
+        "factualChecks": [
+          "【必须修复的链接瑕疵】正文两处 Markdown 链接使用了 Google Vertex AI 内部重定向地址（vertexaisearch.../grounding-api-redirect/...），极易失效且不透明。鉴于 dossier 未提供规范原文链接且规则禁止编造 URL，建议删去这两处重定向链接，改为纯文本标注基准与会议年份（如 FEVER（NAACL 2018））。",
+          "【实证数据限定范围】补充 ALCE 的「高达约 50% 缺乏完整引文支持」时，须严格保留 dossier 中的限定条件——「在复杂长文任务（如 ELI5）中」，切勿泛化为所有问答场景的通用错误率。",
+          "【基准机制表述校准】初稿称「2WikiMultiHopQA 用关系三元组标出中间关系」，建议更精确地表述为「结合结构化三元组与非结构化文本，显式构建包含推理路径的证据三元组（Evidence Triples），以防单跳捷径」；同时补入 HotpotQA 的 Distractor 设置与句子级支持事实。",
+          "【篇幅与文风把控】初稿文风克制、无 AI 套话，值得保持。修订补齐机理、三层关联口径与评测细节后，建议将总字数控制在 1900–2600 字，继续避免排比与口号式收尾。"
+        ]
+      }
+    },
+    {
+      "stage": "roundtable_synthesize",
+      "title": "圆桌综合修订终稿 · 两段原文都找到了，为什么 Agent 还是写错了事实？",
+      "timestamp": "2026-12-13 22:36 (UTC+8)",
+      "modelSpec": "openai/gpt-6.2-sol",
+      "modelName": "GPT-6.2-Sol",
+      "thinkingLevel": "high",
+      "thinking": "**Checking evidence consistency**",
+      "summary": "用一组虚构的公共服务档案说明：引文准确不等于事实成立。归档问答要核验实体、事件与状态之间的关系，并用对照测试区分错连与误拒。"
+    }
+  ],
+  "slug": "agent-2026-12-13-agent-archive-claim-verification"
+}
