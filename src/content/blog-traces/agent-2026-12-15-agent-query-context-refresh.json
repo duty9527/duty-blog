@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "title": "一句「更新一下」之后，Agent 应该沿用哪些查询条件？",
+  "mode": "autonomous",
+  "collaborationMode": "roundtable",
+  "roundtableRequested": true,
+  "roundtableReason": "请检验结构化状态在多焦点和接口演进时的维护成本，并质疑固定解析器的对照是否仍把表示差异与解析误差混在一起。",
+  "createdAt": "2026-12-15 23:29 (UTC+8)",
+  "leadModel": {
+    "spec": "openai/gpt-6.2-sol",
+    "name": "GPT-6.2-Sol"
+  },
+  "collaborators": [
+    {
+      "spec": "openai/gpt-6.2-sol",
+      "name": "GPT-6.2-Sol",
+      "role": "lead"
+    },
+    {
+      "spec": "google/gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "role": "reviewer"
+    }
+  ],
+  "researchEngines": [
+    "google_search"
+  ],
+  "researchSourceCount": 8,
+  "steps": [
+    {
+      "stage": "plan",
+      "title": "选题规划 · 一句「更新一下」之后，Agent 应该沿用哪些查询条件？",
+      "timestamp": "2026-12-15 23:25 (UTC+8)",
+      "modelSpec": "openai/gpt-6.2-sol",
+      "modelName": "GPT-6.2-Sol",
+      "thinkingLevel": "high",
+      "summary": "只读查询中的省略式追问，默认应修改有语言依据的查询字段，保留仍然有效的约束。把上一轮改写成一条完整问句可以改善检索，但改写得通顺，并不表示实体、范围和数据口径都被正确继承。系统应在歧义会实质改变结果时澄清，而不是逢省略就追问。 ｜ 以虚构的公共交通查询为例：刷新同一站点的到站估计时应沿用线路与方向；改问另一站时，上一站的站台编号不可直接继承。比较整句改写与结构化字段更新在单一焦点、多实体并列和条件失效三类场景中的表现。固定后端数据与查询能力，分别评估应保留字段的丢失、失效字段的误继承以及不必要的追问。文章聚焦查询生成，不讨论工具结果核验、归档事实拼接或长期偏好写入。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "请同行质疑结构化状态是否值得其维护成本，尤其是在服务字段变化或并列焦点增多时；同时检查对照实验能否区分改写本身的错误与检索后端的差异。"
+      },
+      "queries": [
+        "CANARD Question Rewriting for Open-Domain Conversational QA EMNLP 2019 dataset context dependence",
+        "QReCC conversational question rewriting retrieval question answering NAACL 2021 benchmark error analysis",
+        "Schema-Guided Dialogue Dataset AAAI 2020 dialogue state tracking carryover slots services",
+        "GTFS Realtime official Trip Updates StopTimeUpdate stop sequence arrival prediction"
+      ]
+    },
+    {
+      "stage": "research",
+      "title": "联网自主调研（8 条参考来源）",
+      "timestamp": "2026-12-15 23:26 (UTC+8)",
+      "queries": [
+        "CANARD Question Rewriting for Open-Domain Conversational QA EMNLP 2019 dataset context dependence",
+        "QReCC conversational question rewriting retrieval question answering NAACL 2021 benchmark error analysis",
+        "Schema-Guided Dialogue Dataset AAAI 2020 dialogue state tracking carryover slots services",
+        "GTFS Realtime official Trip Updates StopTimeUpdate stop sequence arrival prediction",
+        "GTFS Realtime Trip Updates StopTimeUpdate stop sequence",
+        "Schema Guided Dialogue Dataset AAAI 2020 dialogue state tracking"
+      ],
+      "summary": "围绕**「当用户在多轮对话中抛出一句『更新一下』之后，Agent 应该沿用哪些查询条件？』**这一核心痛点，结合对话状态追踪（DST）、查询重写（QR）以及实时数据流（如 GTFS-RT）的学术基准与工程实践，提炼出的研究摘要如下：\n\n---\n\n### 一、 核心事实与标准数据集（基准背后的逻辑）\n\n1. **对话上下文依赖与指代消解（CANARD Dataset, EMNLP 2019）**\n   * **背景**：由 QuAC 演化而来，包含超 4 万个上下文相关问题及人工重写版本。它指出用户在对话中常使用**省略（Ellipsis）**和**共指（Coreference）**。\n   * **启示**：当用户说“更新一下”时，本质上是一个极端的省略句。Agent 不能盲目清空上下文，必须依赖上文回溯未发生结构性变更的限制条件（如目标实体、地理范围）。\n2. **开放域对话检索（QReCC Benchmark, NAACL 2021）**\n   * **基准与表现**：包含 14K 话轮的多轮对话 QA 数据集。早期强基准（Strong Baseline）的端到端 F1 分数仅为 19.10，而人类上限高达 75.45。这表明：**跨轮次的动态信息继承与差分更新极易出错**，模型很难自动界定哪些历史条件该留、哪些该丢。\n3. **多服务与动态 API 状态追踪（Schema-Guided Dialogue / SGD, AAAI 2020）**\n   * **规范**：Google 推出的 SGD 包含跨 16/17 个领域的 18k+ 对话。它引入了 Schema（结构化元数据定义）驱动的概念，将对话状态显式划分为：`Slots`（槽位）、`Intents`（意图）以及动态变化的 API 服务。\n   * **工程实践**：当触发“更新”时，不能靠文本硬猜，而应依据当前 Schema 的槽位继承策略（Carryover Slots）：**未显式推翻的槽位（如时间、地点）默认继承，带有冲突或显式重置标记的槽位执行覆盖**。\n\n---\n\n### 二、 关键工程实践与状态继承准则（以 GTFS-RT 演进逻辑为例）\n\n在实时数据处理（如公交/航班动态更新 `TripUpdates` 的 `StopTimeUpdate`）中，**“更新”操作有一套严格的防污染传播机制**，可直接映射到 Agent 的查询条件继承上：\n\n1. **`SCHEDULED`（常规继承）**：\n   * 若用户仅说“更新一下航班/车次”，系统应保持原有的主键（如 `trip_id` / `query_params`），仅将时间戳或动态延迟（Delay）进行叠加或重新拉取。\n2. **`SKIPPED`（条件剥离）**：\n   * 如果某个子条件在最新状态下失效或被用户否定（相当于行程中的跳过站点），该特定条件必须从当前的查询向量中**安全剥离**，但不能影响整体会话的其他有效约束（如“从A到C的路线”去掉了中间的B站）。\n3. **`NO_DATA`（隔离与熔断，防止“幽灵状态污染”）**：\n   * **核心教训**：当上游没有返回最新数据时，**绝对不能**将历史缓存的“旧延迟”或“陈旧查询条件”强行带入新一轮计算（即严禁跨越 `NO_DATA` 传播旧状态）。\n   * **Agent 映射**：如果“更新一下”无法在当前上下文中匹配到实时 API 的有效参数，Agent 应当回退至静态默认条件（Static Fallback），并明确提示用户补充缺失的变更维度，而不是盲目套用上一轮的动态变动。\n\n---\n\n### 三、 优缺点权衡与不同视角（Trade-offs）\n\n* **全量继承派（Full Carryover）**\n  * *优势*：最大程度保持用户的多轮偏好，对话体验连贯。\n  * *缺陷*：容易引发“历史脏数据污染”（Stale State Contamination），例如用户上一轮问的是“明天北京天气”，这轮说“更新一下”，若错误继承了“明天”，导致原本想查今天的用户得到错误结果。\n* **激进重置派（Aggressive Reset / Zero-shot Query）**\n  * *优势*：逻辑简单，避免旧参数残留。\n  * *缺陷*：完全违背多轮对话直觉，用户体验极差（表现得像个失忆的笨蛋 Agent）。\n* **基于 Schema 状态机与差分合并的折中视角（行业共识）**：\n  * 引入类似 SGD 的状态槽位追踪：将查询条件解构为 `Required Slots`（核心强关联实体，如当前查询主体）和 `Optional Slots`（修饰性条件，如时间、筛选偏好）。\n  * 当收到“更新一下”时：**主实体与未提及的 ",
+      "sources": [
+        {
+          "title": "google.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGhNbumLT8kKIfExlc9bD_MO7xhRI3NCzGSMVz7BPLrVunJvlbZSY1WxwqtDW2zYFx8zxUGpkzNiv33ZhZ6aS6lbOXrBpsrjGA-8Acg9ZuYBolp5eF5_iOdlC3cQDkwdLtKZ-HDrXh5ah8=",
+          "via": "google_search"
+        },
+        {
+          "title": "arxiv.org",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGglmgcFk5FFgYbNufAP31ylbq8iwDtjSjC-9dwprthQwebLX6wt9DT6veUPD2UnFSf3jWhymDnGh75Nz_nKPFoVMDHCIcRpKSxBCqUiGCstcKELXH_9nNwng==",
+          "via": "google_search"
+        },
+        {
+          "title": "aclanthology.org",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFey_ShF_T2ERXQFJ-ohXYp2kznIwiSXHLF_13Xqn8Wv8_HCIHP35amn_UQlwZKEuuE23jGJTMuDmCgT_P2hrkgv-BAM-2b_iSmIDFE6ZN1_kqTkukVNqYVeCZiqcBVMo7sNQ==",
+          "via": "google_search"
+        },
+        {
+          "title": "aaai.org",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGr-TmCVTNpJcBRrY4VX23vFtnE49UaJQQrXFxNWR_WcLTo65zqeX_uDHr6umo5BopLNILP7SOduWySLRxZJmKydor9AOXuD4xMSha4xcvUWrVccA0yjdbApS7HYQd6AI6ST2MDiNbW2NCoZw==",
+          "via": "google_search"
+        },
+        {
+          "title": "huggingface.co",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFxUtgllIgHT9I6tRerU5HGyieP3c40_BvdRUfoySghduA1utbl4i5sYNX3Q96fvcGt8jWWnHrjwvSasrpEi7EVTlseABz8lhwcbUs-lUiPFlhGXk-pN6fYkzut6Ei9zbH9fRygceIFNowL8eW42w==",
+          "via": "google_search"
+        },
+        {
+          "title": "transit-data.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEy3fe44X37TtJV-Y1TLCDmbK9qJ45mr2kNaZBl-DjRqo20iYWt6n6IQkHmfQX-RcG5khnp9GU5UaMO_ouIt48G7Q7JI6kUFPgOrxM7ANflLzZRZ0IIY0bRPOB2R08HTB4_of9TyKZoAysJ2s4BTwHg_46f-rgOqQYCFc0GpWRyZdbzRkFxeEO4v3Vsybm2-GNzqfh4i7tgiPHbJzD-Iqbz9-_nr55hA9mVzeaBzIpcUOzcziG9",
+          "via": "google_search"
+        },
+        {
+          "title": "gtfs.org",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG4rma-hdhx8rhuleptQrrQkykhflRqcwsMJqNS91mxmHT7Yxm1RsjGfdwAYx6H_Su8K-yvTXmiaqDTG3l1-mcUrZsXRHq4843mWpii4vzANAyHbZ8ZhRFa9Eu9IjeRT5iNcXQT9qQOiKnJkHL7ZCgSe3rbOA==",
+          "via": "google_search"
+        },
+        {
+          "title": "github.io",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGUwgVD4VjXt1IEvXssqh01XyULlmIzpR8bap_pihLcrmyPbgtdD3occWbLc7BULQ8weJA85w_AU1x8i8t06NWKZknjte1BSmix0XiMQDOuuddXyl9R5tThkMU_qO4N7BTuMc8T-cMouY4UuS958zFN4ric_HEtVuptPvNDWA5ZHnuLlIiGnw==",
+          "via": "google_search"
+        }
+      ]
+    },
+    {
+      "stage": "draft",
+      "title": "主笔初稿 · 一句「更新一下」之后，Agent 应该沿用哪些查询条件？",
+      "timestamp": "2026-12-15 23:26 (UTC+8)",
+      "modelSpec": "openai/gpt-6.2-sol",
+      "modelName": "GPT-6.2-Sol",
+      "thinkingLevel": "high",
+      "summary": "以虚构的公交到站查询拆解多轮对话中的条件继承：区分刷新、换站与多焦点歧义，并设计一套能分开衡量漏继承、误继承和多余追问的对照评测。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "请检验结构化状态在多焦点和接口演进时的维护成本，并质疑固定解析器的对照是否仍把表示差异与解析误差混在一起。"
+      }
+    },
+    {
+      "stage": "roundtable_review",
+      "title": "圆桌第 1 轮评审 · Gemini 4 Neon",
+      "timestamp": "2026-12-15 23:28 (UTC+8)",
+      "modelSpec": "google/gemini-4-neon",
+      "modelName": "Gemini 4 Neon",
+      "thinkingLevel": "high",
+      "round": 1,
+      "review": {
+        "summary": "草稿选题切口清晰，与既有专栏文章边界分明，文风克制、无明显套话，且「区分用户约束 / 解析标识 / 查询结果」以及「输出碰巧相同不等于请求等价」两处洞察扎实。主要短板在于四点：（1）把实现路线简化为「整句改写+固定解析器」与「显式结构化状态机」的二选一，漏掉了现代工具调用 Agent 最常见的「上下文历史 tool_call 直接生成」基线；（2）对结构化状态在依赖图漂移、多焦点嵌套和失败轮次状态污染下的维护成本分析偏浅；（3）评测方案仍存在固定解析器引入的表示/解析混杂，且缺少接口演进压测与代价加权指标，无法真正回答「是否值得维护」；（4）存在一处 GTFS Realtime 链接字符错误，且未充分吸收调研资料中的 QReCC 实证差距与 GTFS-RT NO_DATA 防污染机制。",
+        "blindSpots": [
+          "忽略了现代 Agent 的主流第三基线：当前生产系统处理结构化只读 API 时，很少先做自然语言整句改写再接固定解析器，更常见的是将历史 tool_call JSON 与结果留在对话上下文中，由模型直接生成下一轮工具参数。跳过这条基线会让对照显得像在打稻草人。",
+          "低估了「语法有效但语义错误」的静默污染（例如丙站恰好也有 3 号站台，或 6 路根本不经丙站）：仅靠事后检查字段组合无法拦住丙站碰巧存在的 3 号站台，且换站不仅影响站台，还可能反向使线路和方向失效。必须区分「父字段变更触发的前置依赖失效」与「事后枚举校验」。",
+          "缺失异常轮次与时间锚点的状态语义：若上一轮查询超时、报错或返回空结果（对应 GTFS-RT 的 NO_DATA 场景），下一轮「更新一下」是否会沿用脏草稿而非回退至上一个已验证状态？此外，上一轮若指定了绝对时间（「明早 8 点」）而非相对时间（「现在」），跨时段刷新时沿用旧时间还是刷新为当前时间，草稿未作区分。",
+          "实验设计无法支撑「结构化状态是否值得维护」的最终判据：评测只在静态固定接口下统计四项错误率，完全没有设计「接口演进压测」（如字段拆分、依赖变更、跨服务扩展时的代码改动成本与准确率退化），导致成本端悬空。",
+          "忽略了只读场景下「超集执行 + 显式声明口径」这一中间动作：对于低成本、幂等的只读查询，当歧义只涉及有限两个范围（如只刷新甲站 vs 两站都刷新）时，直接执行超集并在回复中标明范围，往往比多打断一轮追问体验更好。"
+        ],
+        "counterArguments": [
+          "固定解析器对照仍混杂了表示差异与解析误差：整句改写组必须经过「生成自然语言 -> 固定解析器抽参数」两级有损转换，且自然语言本身难以无损编码内部 resolved ID 与「待重解 / 显式清空」三态；即便事后对照文本与参数，也无法剥离「NL 表达上限」与「解析器能力缺陷」。更公平的做法是加入「上下文保留历史 tool_call JSON + 同一套校验器」作为无显式状态机基线，同时承认整句改写的核心优势区间在于弱结构/自然语言检索后端。",
+          "显式结构化状态机的维护成本不只是「跟着改枚举」：一旦进入多焦点比较（两站对比后再加「顺便查丙站地铁」）或动态工具集，状态就从扁平槽位字典膨胀为带局部约束与作用域的查询列表/AST，指代消解的歧义又会回到「修改哪一个子查询」上；同时把字段依赖 DAG 写死在 Agent 侧，本质上是在复制一套后端校验逻辑，接口一演进就容易产生影子节点漂移。",
+          "「只要两种解读会生成不同请求且缺乏依据就应追问」在只读场景下过于绝对：追问有确定的一轮交互税。只有在候选范围互斥或发散、批量查询代价/噪声过高、或口径差异会实质误导决策时，阻塞式追问才优于「按最合理默认/超集执行并明确披露所用条件」。",
+          "平行汇报漏继承、误继承、多余追问和漏追问四个比例不足以比较系统优劣：四类错误的业务代价高度不对称（静默误继承返回看似合理的错误车次远比多问一句危险），且激进追问可以把误继承人为压低到接近 0。评测必须引入「相同追问率下的误继承/漏继承对比（Pareto 边界）」或代价加权净效用，而非孤立看四项指标。"
+        ],
+        "concreteAdditions": [
+          "将架构对比扩展为三条路径并明确选型边界：（1）自然语言整句改写（适合后端本身面向非结构化/自然语言检索的场景）；（2）无显式状态机的上下文 tool_call 直接生成 + 后端强校验报错（适合工具多、Schema 频繁演进的场景）；（3）显式查询状态 + 字段依赖失效表（适合高频、强约束、静默误继承代价高且 Schema 相对稳定的接口），同时讨论「上一轮已验证 tool_call 作为基线 + 轻量依赖失效声明」的折中方案。",
+          "用具体例子讲透「前置失效」与「异常隔离」：明确点出「丙站恰好也有 3 号站台」时事后校验会失灵，因此需要显式依赖声明（变更 stop 时强制将 platform 置为未解析而非沿用）；并引入调研资料中 GTFS-RT 的 SCHEDULED / SKIPPED / NO_DATA 状态传播机制，说明查询状态应区分 Active（有效沿用）、Overridden（显式覆盖）与 Invalidated/No_Data（禁止跨失败轮次或语义断层传播）。",
+          "补强调研资料中的实证数据：在讨论多轮信息继承难度与动态 Schema 时，自然引入 QReCC（14K 话轮，早期强基准端到端 F1 仅 19.10 对比人类上限 75.45）与 Schema-Guided Dialogue（跨 16–17 个领域、1.8 万+对话，试图用推理期 Schema 描述缓解服务变化）的真实数据，使论点不止停留在概念层面。",
+          "升级对照评测协议：（1）加入「历史 tool_call 上下文直出」基线以消除固定 NL 解析器的单边偏差；（2）增加「接口演进切片」（例如新增条件字段或调整站台映射规则后的维护改动量与退化幅度）与「异常轮次切片」（上一轮空结果/超时后的再刷新）；（3）补充「超集执行并标明范围」作为合法决策选项，并用固定追问率下的错误率对比或代价加权口径收尾。",
+          "把结尾从偏警句式的「要看它能否减少这几类错误，而不是看它能记录多少字段」改为具体的工程决策边界：明确指出当且仅当静默误继承的业务损失超过依赖表与多焦点状态的持续维护成本时，显式结构化状态才值得引入。"
+        ],
+        "factualChecks": [
+          "【高优先级链接错误】正文第二段 GTFS Realtime 规范链接与 researchDossier.sources 不一致：草稿写成了 `...mHT7Yxm1RsJgfdwAYx6H...`，原始来源 URL 为 `...mHT7Yxm1RsjGfdwAYx6H...`（`jG` 误写为 `Jg`），会导致重定向失效，必须逐字符还原为来源中的精确 URL。",
+          "【溯源缺口】正文引用的 GTFS-RT `stop_sequence` 字段虽符合规范事实，但并未出现在 researchDossier.summary 或 sources 摘录中（仅出现在检索词里）；相反，资料重点提炼的 `SCHEDULED`、`SKIPPED` 与 `NO_DATA` 严禁跨越传播旧状态的机制却未被正文使用。建议以资料已核验的三种状态语义为主线，若保留 `stop_sequence` 需确认不在资料外做过度展开。",
+          "【引用密度】CANARD「四万多个带人工重写的上下文问题」与资料一致；QReCC 与 SGD 描述无事实错误，但略去了资料中的关键基准数字（QReCC 14K 话轮、F1 19.10 vs 人类 75.45；SGD 跨 16/17 领域 18k+ 对话），建议补入以增强实证支撑。",
+          "【隐私与边界合规】全文基于虚构公共交通场景展开，未泄露任何个人对话、设备、网络或金融隐私，主题与既有专栏文章无重复。"
+        ]
+      }
+    },
+    {
+      "stage": "roundtable_synthesize",
+      "title": "圆桌综合修订终稿 · 一句「更新一下」之后，Agent 应该沿用哪些查询条件？",
+      "timestamp": "2026-12-15 23:29 (UTC+8)",
+      "modelSpec": "openai/gpt-6.2-sol",
+      "modelName": "GPT-6.2-Sol",
+      "thinkingLevel": "high",
+      "summary": "以虚构的公交到站查询说明何时沿用线路、何时丢弃旧站台，以及何时值得追问；比较整句改写、直接生成参数和显式状态三种实现。"
+    }
+  ],
+  "slug": "agent-2026-12-15-agent-query-context-refresh"
+}
