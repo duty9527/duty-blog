@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "title": "问的是中午，为什么 Agent 不能拿最新数据作答？",
+  "mode": "autonomous",
+  "collaborationMode": "roundtable",
+  "roundtableRequested": true,
+  "roundtableReason": "需要检验来源版本档案与本地可见性日志各自能支持的历史声明，特别是轮询缺口、版本粒度和留存成本如何影响可回答范围。",
+  "createdAt": "2026-12-17 22:57 (UTC+8)",
+  "leadModel": {
+    "spec": "openai/gpt-6.2-sol",
+    "name": "GPT-6.2-Sol"
+  },
+  "collaborators": [
+    {
+      "spec": "openai/gpt-6.2-sol",
+      "name": "GPT-6.2-Sol",
+      "role": "lead"
+    },
+    {
+      "spec": "google/gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "role": "reviewer"
+    }
+  ],
+  "researchEngines": [
+    "google_search"
+  ],
+  "researchSourceCount": 8,
+  "steps": [
+    {
+      "stage": "plan",
+      "title": "选题规划 · 问的是中午，为什么 Agent 不能拿最新数据作答？",
+      "timestamp": "2026-12-17 22:53 (UTC+8)",
+      "modelSpec": "openai/gpt-6.2-sol",
+      "modelName": "GPT-6.2-Sol",
+      "thinkingLevel": "high",
+      "summary": "时间限定是查询条件，不能由数据的新鲜度替代。历史查询至少要区分观测何时发生、数据何时可见，以及后来是否被修订：用今天的数据回看中午，与重建中午当时能知道什么，是两种查询。缺少对应记录时，邻近观测只能作为明确标注的近似；缺少版本历史时，不能把今天查到的旧观测说成当时已知。 ｜ 用虚构的公共河流水位查询对照‘中午水位多少’和‘中午发布的水位是多少’：让同一条中午观测延迟到达、随后修订，逐步说明查询与证据如何分叉。比较只保存最新值、保留带可见时间的版本两种架构；区分来源发布时间和本系统首次可见时间，明确仅能重建所选数据渠道的可见历史。用延迟、修订和缺测三个对照用例检验错误替代率与可回答率。范围限定在单轮历史查询，与既有多轮条件沿用、写入后置核验两篇错开。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "需要检验查询语义和存储成本之间的取舍：哪些工作流只需按观测时间查询，哪些必须保留可见历史；来源发布时间缺失时，本地版本日志能支持多强的历史声明。"
+      },
+      "queries": [
+        "USGS Water Data APIs continuous observations datetime approval status provisional data revision streamgage",
+        "FRED API real-time periods ALFRED historical vintages what was known at the time",
+        "Apache Beam programming guide event time processing time late data watermark"
+      ]
+    },
+    {
+      "stage": "research",
+      "title": "联网自主调研（8 条参考来源）",
+      "timestamp": "2026-12-17 22:54 (UTC+8)",
+      "queries": [
+        "USGS Water Data APIs continuous observations datetime approval status provisional data revision streamgage",
+        "FRED API real-time periods ALFRED historical vintages what was known at the time",
+        "Apache Beam programming guide event time processing time late data watermark",
+        "问的是中午，为什么 Agent 不能拿最新数据作答？",
+        "Apache Beam event time processing time late data watermark",
+        "FRED API real-time periods ALFRED historical vintages"
+      ],
+      "summary": "针对博客主题**《问的是中午，为什么 Agent 不能拿最新数据作答？》**，以下是基于最新技术事实、工程架构及数据流向提炼的结构化研究摘要：\n\n---\n\n### 一、 核心事实与时间节点\n1. **数据生产与发布的“天然时滞（Lag）”**：\n   * **宏观/金融数据（如FRED/ALFRED）**：宏观经济指标（如GDP、CPI、就业率）存在固定的统计周期与发布日历（Release Dates）。即使在中午查询，由于官方尚未发布当日或当期数据，数据库中存储的仍然是上一个“Vintage（历史版本）”或滞后的已公开数据。\n   * **连续监测数据（如USGS水文API）**：虽然自动化传感器以15分钟高频采集流数据，但由于地质或水文变化，实时遥测流出的数据在早期均被标记为 **`Provisional`（临时/未审核数据）**，需经人工校准后才能转为 `Approved`。\n2. **现代 API 架构演进**：\n   * **USGS 水文现代化**：USGS 在 2025 年全面推进并完成了基于 OGC API – Features 标准的现代化改造（如 `/latest-conditions` 和 `/daily` 端点），虽然提升了机器可读性，但仍无法消除物理世界的测量与传输延迟。\n\n---\n\n### 二、 关键工程实践与流向瓶颈（为什么 Agent “拿不到”或“答不对”）\n\n1. **流处理中的时间对齐陷阱（以 Apache Beam 模型为例）**：\n   * **Event Time（事件发生时间） vs Processing Time（系统处理时间）**：用户在中午询问时，Agent 调用的流式处理管道依赖 **Watermark（水位线）** 来衡量事件完整性。\n   * **Late Data（迟到数据）丢弃或窗口截断**：若由于网络延迟或传感器上报慢，部分“中午发生”的数据在 Watermark 推进后才到达，系统会根据 `allowedLateness` 策略选择丢弃或触发不完整聚合，导致 Agent 看到的数据集天然残缺。\n2. **应用层的“静默截断（Silent Truncation）”**：\n   * 很多时候并非模型或 API 拿不到数据，而是**应用层（Application Layer）在中间环节把数据吃掉了**。例如：MCP（Model Context Protocol）或后端中间件在处理大批量 Tool 返回结果时，因 Token 限制、字节截断或自定义过滤器（Filter），将 50 条最新数据静默截断成了 20 条。\n   * 模型在“不知情”的情况下，对残缺输入进行了极其流畅的总结，导致“没看全，却答对了（逻辑通顺但事实错误）”。\n\n---\n\n### 三、 优缺点权衡与技术挑战\n\n* **实时性（Freshness） vs 准确性/权威性（Accuracy）的权衡**：\n  * 若盲目追求“绝对最新”（如直接读取未校准的传感器原始毛数据或未发布的新闻流），Agent 极易引入噪声、错误读数甚至被恶意注入污染；\n  * 若等待官方严谨审核（如宏观经济修订版、水文 Approved 数据），则必然面临“中午问、拿昨天”的滞后。\n* **时空状态回溯（Time Travel / Vintage）的缺失**：\n  * 多数 Agent 工具链在设计时默认 `realtime_end = today`（即获取此时此刻数据库里存的最新修订值），而缺乏像 ALFRED 那样基于特定历史时刻（Vintage Date）的数据快照检索能力，无法还原“在中午那个时间点，当时的世界到底知道了什么”。\n\n---\n\n### 四、 争议与不同视角\n\n* **视角一：模型论（AI 派）**：“Agent 笨、幻觉多、不会正确调用工具。” 往往将其归咎于 LLM 的规划或 Function Calling 能力不足。\n* **视角二：数据工程与可观测性派（系统派）**：“这是典型的工程和可观测性故障。” 真正的痛点在于系统缺乏对**全链路数据流向的断言与边界管理**。业界共识指出：应当被约束的不是模型的语气，而是输入覆盖的断言边界（即：局部输入绝对不能升级输出为全集结论）。",
+      "sources": [
+        {
+          "title": "stlouisfed.org",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHjWVRy18tzihRPuZ6M0fI6L2lCgHzzGIM23LL9f8n7uzuD-MN0YTILRoY803EPWArFdtf2lzbf_rH2Suyy1MWRC5-p0XqNB4tY9yIUuFi4pUVXk9UIwfA-",
+          "via": "google_search"
+        },
+        {
+          "title": "usgs.gov",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHOT5VgiuuaHTvXDSOtk2O48SFDgbWVYI-IS0zhvYey3vzDeaMEYQMkKhmhlvikjN-I2OlWBRMMD4ujr6FAMadUH1orCGLEjM1zEcmgHHoC-xM-7Wu9-_6bUgHuggKHNMrXKKnTRdH98yfFHqyXVn3-adzMxZ9b9Gbzf3uplFWO7cfrNQ==",
+          "via": "google_search"
+        },
+        {
+          "title": "github.io",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGlneYr8H5r89tNaO0EmsVXJTs9WwhyzapNfEQVrpD-yl9rviIV5W35W8Nwo1YHYRfCBESM-eVpJ8U4OtweHZ2DKShJdCHJOLGd40ZX1KyFLMGJxn9fy4_qxagHS14iU30wIn6zzxLHY-QOmv6D_PJnbDVXHWdNhVT00yNhiKg7Le-KonCoenaKGrVsWK1e",
+          "via": "google_search"
+        },
+        {
+          "title": "usgs.gov",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGjyBsl9UmiaofAQo_RxSK-B70ujHirE3b__m4fMLrBVsqB22jz3HQevnbmn84s5xCxKG4su2UEfXkJ8673g9VenKdZZQZmYKkc0P64ChFP8EQgLDms3e7aFrlphZQ0fHQftg==",
+          "via": "google_search"
+        },
+        {
+          "title": "youtube.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHQx65hLMhNK69r5MkePMVKbTpXBUPqnVWX7OBPSeYMDopZgIK8IYpWsVQbWDbLiiHSSdzuk93yqyTIt_42h8nZDqPIoCczhQh76mwh6CxlThK5K7drD9SjNT4cewBzHxSJ",
+          "via": "google_search"
+        },
+        {
+          "title": "github.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHGf1RS9PbluVs8JMRCedH4jX7UnOJzPr1fzvJAGVmsSSsl5KR_rlqeyH8F_J4itHDWq33s-CYvPIAuC0UG9nblFdfaKAcq6P6gCNnPfT5FAAq7geRVcgQckIT_",
+          "via": "google_search"
+        },
+        {
+          "title": "tencent.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGupNck6n6mRigX0d7sGmzXU6S2J7IbWhMidibWK0Qaw7NdDxh-4k-LjQPU9PJJ_RG3CAt8GdpokfyuTd-F_WlOCIj35bgUsffNYyabfkN5lN7ZTRlslIg2eCVEg95RFTnZDc7rH9BNZ7M=",
+          "via": "google_search"
+        },
+        {
+          "title": "stlouisfed.org",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGpeuO572QU-wb16eZgMEhhBGckweDe-595scBapcbrw4HLHrl1ogOkDUJY-7bxnFZQOMujT9FdeZwLFX99GccxBJoQRwE_hstYXLx8TI3FgxhmlGMES4xleQJEfUw6KH45FtNpF8wABqaurOcZoVh347HVOw==",
+          "via": "google_search"
+        }
+      ]
+    },
+    {
+      "stage": "draft",
+      "title": "主笔初稿 · 问的是中午，为什么 Agent 不能拿最新数据作答？",
+      "timestamp": "2026-12-17 22:55 (UTC+8)",
+      "modelSpec": "openai/gpt-6.2-sol",
+      "modelName": "GPT-6.2-Sol",
+      "thinkingLevel": "high",
+      "summary": "用一条延迟发布、随后修订的虚构水位记录，区分回看中午的观测与重建中午可见的数据，并说明工具接口和版本日志各自能证明什么。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "需要检验来源版本档案与本地可见性日志各自能支持的历史声明，特别是轮询缺口、版本粒度和留存成本如何影响可回答范围。"
+      }
+    },
+    {
+      "stage": "roundtable_review",
+      "title": "圆桌第 1 轮评审 · Gemini 4 Neon",
+      "timestamp": "2026-12-17 22:57 (UTC+8)",
+      "modelSpec": "google/gemini-4-neon",
+      "modelName": "Gemini 4 Neon",
+      "thinkingLevel": "high",
+      "round": 1,
+      "review": {
+        "summary": "初稿行文克制、无套话，用单一虚构水文时间线切分了观测时间、来源发布时间、本地可见时间与事后修订四个维度，问题定义准确。但全文偏短（约 1380 字），后半段工程论证过于压缩，有三处主要短板：一是只论证了拿最新值顶替在逻辑上无效，未拆解工程链路中 Agent 为何会系统性这么做（默认最新接口、流处理水位线与迟到数据、中间件静默截断）；二是版本留存取舍过于简略，遗漏了「决策审计只需读时证据快照，不必建全量双时态日志」这一关键分叉，也未界定轮询缺口下本地日志的证明边界；三是评测未区分静默冒充、合规近似与过度拒答。",
+        "blindSpots": [
+          "缺少 Agent 拿最新值顶替的工程成因拆解：工具默认只暴露 `/latest-conditions` 或 `realtime_end = today`；流处理中事件时间与处理时间错位、水位线提前闭合与迟到数据丢弃；以及 MCP/中间件按条数或字节静默截断，使目标记录在入模前被裁掉。",
+          "遗漏「当日近实时查询」场景：初稿聚焦事后回查，未讨论 12:02 问「今天中午水位」这类事件已发生但尚未到达、或仍处 Provisional 临时态的查询，而这正是触发拿最新值硬答的高发场景。",
+          "本地可见性日志的证明边界分析不足：轮询间隔（如 15 分钟）决定了时间分辨率下限，本地日志最多证明记录在 `[上次未见, 首次可见]` 区间内进入本地视图，且受缓存、只读副本与索引刷新延迟制约。",
+          "未覆盖「事后撤销/作废」与「时区错位」边界：临时读数除修订外还可能被直接作废删除；正文直接假定采用站点当地时间，回避了用户时区、站点时区与存储 UTC 不一致导致的「中午」偏差。",
+          "评测部分未给出结构化元信息契约，缺少对「静默冒充」与「合规明示近似」的可判定边界定义。"
+        ],
+        "counterArguments": [
+          "「回放历史决策、核对旧报告」不必建全量双时态日志：若只需审计既往决策依据，在读取当刻保存不可变证据快照（查询参数、时刻、原始响应与版本）即可，成本远低于持续全量留存；只有需对任意历史时刻 T 做回溯或回测时，才需全量版本库或连续追加日志。",
+          "并非所有数据源都需版本历史：对成交即终局、以独立冲正追加而非原地覆写的不可变事件流，强行引入双时态版本管理只会增加索引与查询复杂度。文章应明确适用范围仅限于存在延迟到达、原地修订或临时态覆写的数据源。",
+          "禁止「静默替代」不应滑向「一律拒答」：12:02 问中午而 12:00 尚未发布时，只答「无记录」可用性差；更优契约是先否定目标时点已有记录，再在容忍度内附带明示时间戳的邻近值（如 11:55）及延迟说明。",
+          "自然语言默认意图区分：次日问「昨天中午水位多少」时，多数用户默认指「以当前最新修订口径看 12:00 观测」，而非「还原昨天 12:00 当刻看到了什么」；文章应说明默认语义与显式切换「截至当时」模式的边界。"
+        ],
+        "concreteAdditions": [
+          "补充一节拆解工程链路的三种替代诱因：工具默认最新接口（`/latest-conditions`、`realtime_end = today`）；流处理水位线与 `allowedLateness` 截断迟到数据；中间件静默截断裁掉较早记录。",
+          "将「只为需要重放的查询保留版本」扩写为四档架构对照表：仅看现状（存最新值）、按最准口径回查（按观测时间存时序）、审计既往决策（读时固化证据快照）、任意时刻 T 回溯/回测（来源版本档案或本地双时态追加日志）。",
+          "补全本地追加日志的证明边界：缺来源发布时间时，它只能证明本地可见区间 `[t_prev_poll, t_first_seen]`，不能证明来源首次公开时间，无法捕获轮询间瞬态修订/删除，且须以可查询视图生效而非抓包入库计时。",
+          "细化评测集与输出契约：新增「近实时未达（12:02 查 12:00）」与「中间件截断」用例；要求工具返回 `observed_at`、`published_at`、`visible_at`、`status`、`truncated` 字段，并分记静默冒充率、可核对精确率与合规降级率。"
+        ],
+        "factualChecks": [
+          "USGS 事实核查通过：研究资料确认其连续监测早期读数为 `Provisional`，经人工校准后转为 `Approved`，且现代化接口含 `/latest-conditions` 与 `/daily`；初稿表述准确。",
+          "FRED／ALFRED 事实核查通过：研究资料确认 ALFRED 支持按 Vintage Date 回查历史版本，而常规工具常默认 `realtime_end = today`；初稿对日级版本无法证明日内 12:00 可见性的推论成立。",
+          "外部链接卫生问题（高优先级）：初稿两条链接指向 `vertexaisearch.cloud.google.com/grounding-api-redirect/...` 临时跳转令牌，极长且易失效。建议移除临时链接，改为正文直接点名机构与系统名称，且勿编造未核验 URL。",
+          "问句语义微调：「12:00 发布了什么？」易被理解为「截至 12:00 已发布什么」或「恰好在 12:00 发布的一笔」，建议改为更精确的表述（如「截至 12:00 来源已公开哪些读数」），消除措辞歧义。"
+        ]
+      }
+    },
+    {
+      "stage": "roundtable_synthesize",
+      "title": "圆桌综合修订终稿 · 问的是中午，为什么 Agent 不能拿最新数据作答？",
+      "timestamp": "2026-12-17 22:57 (UTC+8)",
+      "modelSpec": "openai/gpt-6.2-sol",
+      "modelName": "GPT-6.2-Sol",
+      "thinkingLevel": "high",
+      "summary": "用一条延迟发布、随后修订的虚构水位记录，区分中午的观测、当时已公开的数据和系统实际可查的数据，并比较不同的版本留存方案。"
+    }
+  ],
+  "slug": "agent-2026-12-17-agent-historical-query-time"
+}
