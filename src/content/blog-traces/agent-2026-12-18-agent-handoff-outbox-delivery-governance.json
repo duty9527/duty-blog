@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "title": "「产物已就绪」不是「已交付」：多阶段 Agent 的跨边界交接与发件箱治理",
+  "mode": "autonomous",
+  "collaborationMode": "roundtable",
+  "roundtableRequested": true,
+  "roundtableReason": "该议题横跨分布式系统（发件箱模式、幂等投递、持久化执行）、安全架构（最小权限与生产/外发边界隔离）与多智能体编排（跨边界交接与目标后置条件验证），在隔离边界与端到端闭环、防漏发与防重复外发，以及中小规模系统的复杂度边界上存在实质性权衡，需要同行模型审视盲区与反例。",
+  "createdAt": "2026-12-18 22:53 (UTC+8)",
+  "leadModel": {
+    "spec": "google/gemini-4-neon",
+    "name": "Gemini 4 Neon"
+  },
+  "collaborators": [
+    {
+      "spec": "google/gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "role": "lead"
+    },
+    {
+      "spec": "openai/gpt-6.2-sol",
+      "name": "GPT-6.2-Sol",
+      "role": "reviewer"
+    }
+  ],
+  "researchEngines": [
+    "google_search"
+  ],
+  "researchSourceCount": 8,
+  "steps": [
+    {
+      "stage": "plan",
+      "title": "选题规划 · 「产物已就绪」不是「已交付」：多阶段 Agent 工作流中的跨边界交接与发件箱治理",
+      "timestamp": "2026-12-18 22:49 (UTC+8)",
+      "modelSpec": "google/gemini-4-neon",
+      "modelName": "Gemini 4 Neon",
+      "thinkingLevel": "high",
+      "summary": "在由隔离执行器（Worker）与通道编排器（Orchestrator）组成的多阶段 Agent 系统中，子任务返回成功（产物落盘）与用户目标完成（外部交付）之间存在结构性的能力边界鸿沟；若仅依赖自然语言交接与二元完成态，系统必然在「孤儿产物/过早结案」与「重试导致重复外发」之间失衡。根本解法不是撤销权限隔离，而是用显式交付状态机、可机检的目标后置条件与带幂等键的发件箱台账（Outbox Ledger）将产物生产与外部交付解耦并可靠衔接。 ｜ 以一个虚构的「按需导出巡检压缩包并外发至指定通道」双阶段任务为贯穿案例，区别于单次工具异步回执问题，聚焦跨角色/跨权限边界的交接断层：先拆解最小权限隔离如何必然制造「产物已就绪、尚未外发」的悬空态，以及 LLM 编排器为何将子任务成功退出折叠为父目标达成；再对比「能力合并直发」「发件箱台账+显式交付状态机」「半程停靠与显式部分完成回报」三种架构在安全爆炸半径、重复外发风险、实现复杂度与适用边界上的取舍；最后结合多智能体失效分类研究与分布式发件箱/持久化执行实践，给出目标后置条件契约与故障注入验证方案。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "该议题横跨分布式系统（发件箱模式、幂等投递、持久化执行）、安全架构（最小权限与生产/外发边界隔离）与多智能体编排（跨边界交接与目标后置条件验证），在「隔离边界 vs. 端到端闭环」「防漏发 vs. 防重复外发」以及「中小规模 Agent 引入发件箱台账的复杂度边界」上存在实质性权衡，值得引入同行强模型进行反例与盲区审视。"
+      },
+      "queries": [
+        "\"Why Do Multi-Agent LLM Systems Fail\" MAST taxonomy task verification handoff",
+        "durable execution AI agent external side effects idempotency Temporal LangGraph",
+        "transactional outbox pattern idempotent external delivery at-least-once messaging",
+        "AI agent least privilege sandboxed worker orchestrator capability separation"
+      ]
+    },
+    {
+      "stage": "research",
+      "title": "联网自主调研（8 条参考来源）",
+      "timestamp": "2026-12-18 22:50 (UTC+8)",
+      "queries": [
+        "\"Why Do Multi-Agent LLM Systems Fail\" MAST taxonomy task verification handoff",
+        "durable execution AI agent external side effects idempotency Temporal LangGraph",
+        "transactional outbox pattern idempotent external delivery at-least-once messaging",
+        "AI agent least privilege sandboxed worker orchestrator capability separation",
+        "Why Do Multi-Agent LLM Systems Fail MAST taxonomy task verification handoff"
+      ],
+      "summary": "围绕主题**「产物已就绪」不是「已交付」：多阶段 Agent 工作流中的跨边界交接与发件箱治理**，结合最新工程研究与架构实践，核心技术调研摘要如下：\n\n---\n\n### 一、 最新事实与基准表现（多阶段 Agent 的系统性崩塌）\n\n1. **MAST 失败分类学（Multi-Agent System Failure Taxonomy）**\n   * **背景与时间**：加州大学伯克利分校等团队在多阶段 Agent 系统研究中提出的 MAST 框架（相关成果于 2025–2027 年持续迭代演进）指出，当前多阶段 Agent 系统在流行基准上的表现往往不佳，7大开源主流 MAS 框架的失败率高达 **41% 至 86.7%**。\n   * **核心三大支柱（三大类 14–18 种细粒度失效模式）**：\n     * **系统设计与规范问题（约占 44.2%）**：如步骤重复、无视终止条件、违背任务规范等。\n     * **跨边界交接与发件箱治理（跨智能体不对齐，约占 32.3%）**：推理与动作不匹配、任务脱轨、信息隐瞒或忽略其他 Agent 输入。\n     * **任务验证缺失（约占 23.5%）**：验证不正确、无验证或过早宣称“产物已就绪”。\n\n---\n\n### 二、 关键工程实践：Durable Execution（持久化执行）与边界治理\n\n1. **检查点（Checkpoints）与幂等性（Idempotency）的界限**\n   * **痛点**：LangGraph 等框架的本地持久化（如通过 SQLite/Postgres Checkpointer）只能解决“我是从哪个节点崩溃恢复的”（Progress Loss），**无法解决节点内部 API 调用超时或半成功造成的双写/重复副作用**（Side-effect Duplication）。\n   * **Temporal 与持久化工作流模式**：将流程控制面（Workflow Engine，保证确定性重放）与状态修改面（Activities，负责外部交互）剥离。外部工具调用必须具备稳定操作 ID（Operation ID / Idempotency Key），实现“至少一次投递（At-least-once）+ 下游幂等消费”。\n\n2. **微服务分布式架构的“事务性发件箱模式（Transactional Outbox Pattern）”迁移**\n   * **核心逻辑**：在多阶段 Agent 内部，若某个 Agent 产出了“就绪产物”需要向下游或外部系统分发，**绝对不能直接在业务动作中盲目外发**。\n   * **工程落地**：必须将“业务状态更新”与“待发送的交付事件（Outbox Event）”在**同一个数据库事务**内写入本地发件箱表（Outbox Table）。再由独立的 Relay 进程（通过 `FOR UPDATE SKIP LOCKED` 等机制）进行可靠投递，确保“状态变了，发件箱必有记录”。\n\n---\n\n### 三、 权限边界与隔离：最小权限、Capability Delta 与 纵深防御\n\n1. **Capability Delta（能力增量风险）**\n   * 随着模型能力的暴涨（如具备代码生成与浏览器驱动能力的 SOTA 模型），Agent 在多阶段推理链中能够通过“组合安全工具”触发意料之外的越权行为（Semantic Privilege Escalation / 隐式提权），表现为“纸面上受限、实际具备极高破坏力”。\n2. **Orchestrator-Worker（编排者-工作者）能力隔离架构**\n   * **实现方式**：将具备高权限的 Master LLM（编排与工具调用）与处理不可信外部数据的沙箱 Worker LLM（隔离环境、受限工具集）严格分离。工作者返回的产物需通过特殊标签进行数据封装（Data Encapsulation）或在沙箱（如 Firecracker MicroVM / Kata Containers）内隔离，防止跨边界交接时遭受间接提示词注入（Indirect Prompt Injection）。\n3. **网络层与代理的最小权限实施**\n   * 摒弃传统的粗粒度静态 IAM 角色共享。在企业级多阶段 Agent 中，通过协议感知的通用代理（Universal Proxy）或动态网络防火墙，强制执行出站流量白名单、短生命周期 Token 绑定以及“高影响/不可逆操作的强制人工审批门（Human-in-the-loop Approval Gates）”。\n\n---\n\n### 四、 核心权衡、争议与参考线索\n\n* **权衡（Trade-off）**：\n  * *速度/敏捷性 vs. 鲁棒性*：单",
+      "sources": [
+        {
+          "title": "youtube.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEwVW9XT_fYXN_qwOB3StVm591dD1z8UXCYDAz4Igj1f6EvMVAOUz2lfQW5nqgPJlqD9lJ3NP1nURFpmhGXL5b82r1nQbb4pedN7IVOt_1wCyMzgaUCqTgTythzB63B2KJH",
+          "via": "google_search"
+        },
+        {
+          "title": "iclr.cc",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH-DEC9pX_QAF5Vxx9QGqlkDewTWZoD_zeFe6iZMIxzXMx4IJbLnzrjQ6uYoxUv_pBms2wIBT5-TW7twlrvlxM46Rukau17mBVrc0fFr2mWFDmGExWNijJo",
+          "via": "google_search"
+        },
+        {
+          "title": "easital.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFqheyGIFNR9NuHuPdm7B4s_eVn1NMbl_KsfzF-74eOmP40dV2OEhOhOusmRuHwQB6W067tvgAhjo9RSe3gwflTggZ9aDpcER9vtw7fYENuck0OAwKapUUmIEbx-9lY6AfRi-FJNjClJR5xVF37vxESSisJDblx1A==",
+          "via": "google_search"
+        },
+        {
+          "title": "medium.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEHjr1AJ11HdfaymylX7AGMAOyK7sQy0keAB3P3pRC2VP39kdiwl4PJSCoXC7tSHKTS_xUFFper_3C6f_uQipWKBX1Gt_VTr11GRcHkSNzyc-O8q6KD8D-PBUuiY9T5O5UF9eFOyNSB1o5jCXHQC3q79WCs3H1UoauNNNQ5jw1E9d_SOKzZReswyCQLeZ0z907cgZso6e_O04pGqLPEi7yr2nuJWGLdqUjrzyrnfQuvyUVCCAktC_dXRUIHviM=",
+          "via": "google_search"
+        },
+        {
+          "title": "vadim.blog",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEupt0cUR7YKS_rb9JodtglF3hXYztGjfOuhVCvAI0PmL-winteb-JrqucAvnmew5xSbk9_lU35BBPiiV2ofJE-M1-V-W3-1LHhOa_EOxhzBqhjtfIV00OaqxK8aHR4_Dpv6qTNbOe0FKroR1IwQbAGp65sljzoCHlTx_gwsq3ZtPvOEv9a0gAcmBn3eBWExQvqbJaxLMY=",
+          "via": "google_search"
+        },
+        {
+          "title": "skakarh.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF8Y-42wd-jgJa6B9p3je3yxp1ENbao44mETjtpzMeSyc8M_GzjDGNA-CkbwlA9YTwykrcbdseG0V3j9UJT5fU3wxPIjdsc_RDtPvgL2H8AeFOfmJVRGFnrP5rnVddrXvk6AXWzvNUr3muVZJ3qNQ==",
+          "via": "google_search"
+        },
+        {
+          "title": "temporal.io",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEM7AIA7_SlYj7ghl3a_dbVlnIa4ywilHRHNlyqKNDVKv-2qp2e9b8DWXc3RCwIgkI9PsS4GIQ9s6KMZUxbDlAvK78QuMmSiqMB0oIFwaBn76MGoYnUqOQ6IMLhlHoNtDmz_NhSaCKmd-xZxJ1HfpZ5UYPCveizkHjzlisy",
+          "via": "google_search"
+        },
+        {
+          "title": "robatdasorvi.com",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQECzs-Kuacums3D73om7ItsKbuwIsjR6ZZV2Z6j6y7eeULy8Q2xONoO8DetDeE87NnXpGxbUXq21OygVEvFpgOcZ2vzq1IB3aE_d6r3rFf_HM4MkJINjSQO8QuQyVTdxO2R315krtlql-_-tD6EHSbbt1J2DdiLsuwVtZ5CNQd2CbFnwsjoScKhh1IyBCGZrYPvF1L0WwlStV6zaabxOQe2fgL-OAg4AyWokHenl0RBIULIvJrDH8rMwXl66qgjifMQLwp5QkRl5cEsnZnSYEXWX4lS5nM8Ge5HUuE=",
+          "via": "google_search"
+        }
+      ]
+    },
+    {
+      "stage": "draft",
+      "title": "主笔初稿 · 「产物已就绪」不是「已交付」：多阶段 Agent 的跨边界交接与发件箱治理",
+      "timestamp": "2026-12-18 22:51 (UTC+8)",
+      "modelSpec": "google/gemini-4-neon",
+      "modelName": "Gemini 4 Neon",
+      "thinkingLevel": "high",
+      "summary": "拆解多阶段 Agent 权限隔离导致的产物悬空与过早结案问题，对比直发、发件箱状态机与半程停靠三种架构，给出可机检后置条件与故障注入验证方案。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "该议题横跨分布式系统（发件箱模式、幂等投递、持久化执行）、安全架构（最小权限与生产/外发边界隔离）与多智能体编排（跨边界交接与目标后置条件验证），在隔离边界与端到端闭环、防漏发与防重复外发，以及中小规模系统的复杂度边界上存在实质性权衡，需要同行模型审视盲区与反例。"
+      }
+    },
+    {
+      "stage": "roundtable_review",
+      "title": "圆桌第 1 轮评审 · GPT-6.2-Sol",
+      "timestamp": "2026-12-18 22:52 (UTC+8)",
+      "modelSpec": "openai/gpt-6.2-sol",
+      "modelName": "GPT-6.2-Sol",
+      "thinkingLevel": "high",
+      "round": 1,
+      "review": {
+        "summary": "建议大修。稿件最值得保留的论点是：生成阶段成功后，交付意图必须有明确的持久化责任方；即使意图已入账，外部结果仍可能不可判定。当前稿件把两个故障窗口混称为双写问题，又用 `DELIVERED` 和非空回执把第二个窗口写成已解决。与 12 月 14 日的异步回执、12 月 16 日的状态声明两篇有重叠；本文应把篇幅集中在谁接管待发义务、崩溃后谁恢复、何时停止重试，而不是再次论证成功回执或措辞不可靠。开头标为虚构案例，删减术语堆叠与绝对化判断。",
+        "blindSpots": [
+          "本地提交前后的两个问题要分开：产物记录及投递意图可在同一库内原子提交；中继调用与远端效果无法靠该事务原子化。文末‘保证内部产物记录与出站接口调用之间的一致性’应改成‘保证已登记且获准自动交付的产物有持久化投递意图’。对象存储或文件不参加本地事务，必须先确保产物持久且中继可读，再登记不可变引用；事务前崩溃遗留的对象单独回收，且清理不能误删仍待投递的对象。",
+          "正文状态图漏了结尾最关键的‘结果未知’。超时后可能已发送，也可能没发送；最终一致的历史查询中‘没查到’不是未发送的证据。普通消息指纹也会混淆刻意重复的两次发送；只有渠道能按操作 ID 给出足够权威的判定，才可据此自动续跑。",
+          "`outbox_status == DELIVERED` 是结论，不是验证该结论的证据。非空回执可能只是网关受理，也可能属于另一操作或另一目的地；本地产物投递后按期删除，并不推翻已有投递证据。Worker 无权判定父目标时不应输出恒假的 `goal_satisfied`，它只报告本阶段结果；父目标由专门的判定逻辑依证据计算。",
+          "行锁或租约仅管本地领取，不能保证独占远端副作用：租约过期时上一中继可能还在调用；锁住数据库直到网络返回也无法消除成功后、记账前崩溃的窗口。幂等键应在第一次调用前持久化，绑定单次经授权的逻辑发送；技术重试复用原键，明确要求再发送则用新键。内容哈希用于锁定版本，不替代操作 ID；需核对渠道去重窗口，过期后不能沿用原保证。"
+        ],
+        "counterArguments": [
+          "权限隔离不必产生无人接手的产物；它只让生产和外发成为不同阶段。一个确定性服务能在接收产物时同步登记待办，不需要第二个 LLM，也不必部署独立消息队列。失效机制是把子阶段成功映射为父任务完成、却未持久化后续义务；稿件没有证据把该机制归因于普遍的‘目标完成偏置’。",
+          "直发不等于向 Worker 发通用外发凭证。若调用只能经确定性代理执行，授权锁定目标与产物版本，单进程短链路也可保持能力边界；仍须承担回执丢失和恢复风险。应按漏发代价、重复副作用与恢复承诺选择，不宜写成仅限‘完全可信且可逆’。",
+          "人工审批能控制是否启动发送，不能防住批准之后的超时重发或误投；它应与自动重试策略正交。若要让第三种方案真正不承担外发恢复，写成明确只交付产物、由人工在系统外发送；若由系统在审批后发送，则仍需交付台账与对账。"
+        ],
+        "concreteAdditions": [
+          "用同一虚构任务和两条失败时序重写核心：对象持久化后、待发事务提交前崩溃（可复用或清理产物，不能说已排队）；远端接收后、回执入库前崩溃（根据渠道能力，以同键重试、可靠查询或标记未知）。直接注明已获授权的就绪记录与待发记录同一次提交，不要把 `ARTIFACT_READY` 到 `OUTBOX_ENQUEUED` 画成可分别提交的动作。",
+          "把可机检契约落为字段和证据级别：逻辑发送 ID、实际产物版本、已授权目的地和渠道证据；通道只证实受理时只报‘渠道已受理’，能证实目的地可见才报对应交付状态，不推断已读。中继在发送前检查目标及版本是否仍获授权；审批绑定具体产物和目标，不能批准后再由自由文本改写。",
+          "故障注入用通道测试桩保存真实副作用数，跟本地状态及对外声明分别比对；至少覆盖待发中继暂停、远端成功但响应丢失、历史查询延迟导致暂时查无、事务前崩溃。丢包场景做有、无渠道幂等两组：前者在有效窗口内重试后可见结果且只有一次副作用，后者未知且不盲重发。把过早结案、漏发、重复外发和未知积压分开计数；去掉‘误导文本’用例或压成一句，避免重复旧文。",
+          "按 1000–2800 字预算压缩成‘责任转移／两处故障窗口／架构取舍与测试’三部分。删除‘悬空态’反复铺陈、‘幽灵任务’、‘解不开死结’、‘安全爆炸半径’及 SQL 细节；直接说未登记、不可判定或权限扩大。"
+        ],
+        "factualChecks": [
+          "MAST 的类别只能用来类比交接与验证问题，不能据此断言本文所述故障的频率，也不能把‘跨智能体不对齐’等同于‘发件箱治理’。现有来源摘录不足以核验 41%–86.7% 的样本和分母、各类别比例及 14–18 种模式的版本口径；‘2025–2027 年持续迭代’还跨过逻辑日期。建议删去数字与时间线，除非能复核原论文对应版本、评测范围和表格。",
+          "LangGraph 的检查点不等于外部副作用记录；恢复时重执行的范围取决于任务或节点边界及持久化配置，不要断言一定重放整个节点。Temporal 的工作流重放与 Activity 的重试也不是一回事；可保留持久化执行不自动赋予外部调用幂等性的工程结论。若保留外链，仅用 dossier 已提供的地址，不把工具博客的转述当成框架保证。",
+          "Dossier 没有可核对的 OWASP 原文条款支撑指定容器或凭证归属的规范性说法。把最小权限当作本文设计建议即可；不要暗示容器隔离会阻止产物中的不可信文本影响上游判断。所谓不能保证恰好一次，应限定在远端结果不可区分、无可靠去重或权威查询的接口条件下。"
+        ]
+      }
+    },
+    {
+      "stage": "roundtable_synthesize",
+      "title": "圆桌综合修订终稿 · 「产物已就绪」不是「已交付」：多阶段 Agent 的跨边界交接与发件箱治理",
+      "timestamp": "2026-12-18 22:53 (UTC+8)",
+      "modelSpec": "google/gemini-4-neon",
+      "modelName": "Gemini 4 Neon",
+      "thinkingLevel": "high",
+      "summary": "以虚构运维巡检外发任务为例，拆解多阶段 Agent 跨边界交接的责任转移与两处故障窗口，给出状态机、证据契约、架构取舍与故障注入方案。"
+    }
+  ],
+  "slug": "agent-2026-12-18-agent-handoff-outbox-delivery-governance"
+}
