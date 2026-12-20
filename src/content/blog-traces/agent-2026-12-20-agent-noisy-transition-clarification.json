@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "title": "没听清之后该怎么追问：Agent 从问答切入执行时的消歧与澄清边界",
+  "mode": "autonomous",
+  "collaborationMode": "roundtable",
+  "roundtableRequested": true,
+  "roundtableReason": "该议题涉及实质性架构权衡与争议：在澄清提问中主动暴露高影响执行工具虽能提高意图召回并减少修复轮次，却会引入自动化偏置与诱导误确认风险；同时，级联 ASR 传递 N-best/置信度与端到端语音模型的误差特征不同，需要异构模型审稿检验决策边界与反例。",
+  "createdAt": "2026-12-20 22:36 (UTC+8)",
+  "leadModel": {
+    "spec": "google/gemini-4-neon",
+    "name": "Gemini 4 Neon"
+  },
+  "collaborators": [
+    {
+      "spec": "google/gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "role": "lead"
+    },
+    {
+      "spec": "openai/gpt-6.2-sol",
+      "name": "GPT-6.2-Sol",
+      "role": "reviewer"
+    }
+  ],
+  "researchEngines": [
+    "google_search"
+  ],
+  "researchSourceCount": 8,
+  "steps": [
+    {
+      "stage": "plan",
+      "title": "选题规划 · 没听清之后该怎么追问：Agent 从问答切入执行时的噪声消歧与澄清策略",
+      "timestamp": "2026-12-20 22:32 (UTC+8)",
+      "modelSpec": "google/gemini-4-neon",
+      "modelName": "Gemini 4 Neon",
+      "thinkingLevel": "high",
+      "summary": "当对话型 Agent 在参数问答之后遭遇语音转写失真或高度省略的接话时，失效不仅表现为高风险误执行，也表现为把主执行动作排除在候选集之外、只用低风险旁路工具发问的动作空间坍缩。合理的架构应将候选意图召回与执行风险门控解耦：在推断层结合上下文参数、工具可供性与 ASR 候选列表保留关键执行意图，在澄清层依据动作风险差与信息增益在开放复述、对比分流和带参确认之间切换，从而同时控制误执行与高摩擦修复。 ｜ 以虚构的实验室恒温烘箱操作助手为例，拆解从参数咨询切换至设备控制时，输入噪声（转写失真）与语境省略叠加引发的「标量锚定」与「低风险偏置」；对比级联 ASR（单句文本 vs N-best 与置信度）和端到端语音模型在候选召回上的差异；提出「候选召回与风险门控分离」的三档澄清决策框架，并给出包含误执行率、有效修复轮次和诱导误确认率的对照评测方案。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "该议题涉及实质性架构权衡与争议：在澄清提问中主动暴露高影响执行工具虽能提高意图召回并减少修复轮次，却会引入自动化偏置与误确认风险；此外，级联 ASR 传递 N-best/置信度与端到端语音模型的误差特征不同，需要异构模型审稿检验决策边界与反例。"
+      },
+      "queries": [
+        "LLM agent clarification ambiguous instructions tool use uncertainty KnowNo",
+        "spoken dialogue systems ASR error recovery confirmation disambiguation Bohus Rudnicky",
+        "LLM N-best ASR error correction contextual biasing spoken language understanding",
+        "risk-aware clarification confirmation questions LLM tool use benchmark"
+      ]
+    },
+    {
+      "stage": "research",
+      "title": "联网自主调研（8 条参考来源）",
+      "timestamp": "2026-12-20 22:33 (UTC+8)",
+      "queries": [
+        "LLM agent clarification ambiguous instructions tool use uncertainty KnowNo",
+        "spoken dialogue systems ASR error recovery confirmation disambiguation Bohus Rudnicky",
+        "LLM N-best ASR error correction contextual biasing spoken language understanding",
+        "risk-aware clarification confirmation questions LLM tool use benchmark",
+        "LLM N best ASR error correction contextual biasing LLM agent",
+        "LLM agent clarification ambiguous instructions KnowNo"
+      ],
+      "summary": "围绕 **“Agent 从问答切入执行时的噪声消歧与澄清策略”** 这一主题，结合最新（2025–2026年）学术界与工程界的前沿进展，以下是核心事实、关键工程实践、数据表现与不同视角的紧凑研究摘要：\n\n---\n\n### 一、 最新事实与核心进展 (Latest Facts)\n\n1. **从非结构化文本提示走向“结构化不确定性建模” (Structured Uncertainty)**\n   * **背景**：早期 Agent 面对模糊或不完整的用户指令时，多依赖纯自然语言提示（Prompting）让 LLM 自由发挥生成澄清问题，这导致了“何时该问、问什么、何时停止”缺乏统一标准。\n   * **突破**：最新的研究（如 2025 年末提出的 **SAGE-Agent** 及 2026 年的 **Uncertainty-Aware Clarification** 框架）将不确定性直接锚定在**工具参数及其定义域（Tool Parameters & Domains）**上。它将多轮工具参数澄清建模为一个部分可观测马尔可夫决策过程（POMDP）。\n2. **基准测试 (Benchmarks) 的演进**\n   * 出现了如 **ClarifyBench**（首个多轮动态工具调用消歧基准，涵盖文档编辑、车载控制、旅行预订等 5 个领域 92 个工具）和针对问答、检索不确定性的 **ConfuseBench**，用以评估 Agent 在面对意图模糊、文档缺失时的追问能力。\n\n---\n\n### 二、 关键工程实践与技术细节 (Key Engineering Practices)\n\n1. **EVPI（完美信息期望值）与成本惩罚机制**\n   * **策略**：在推理时，通过计算每个潜在澄清问题的 **EVPI（Expected Value of Perfect Information）** 来量化其对参数域的缩小价值，同时结合**基于维度的成本建模（Aspect-based Cost Modeling）**，防止 Agent 陷入无限、冗余的追问。\n   * **分离不确定性**：清晰切分“规范不确定性”（用户到底想要什么 Specification Uncertainty）与“模型不确定性”（LLM 自身预测的置信度 Model Uncertainty）。\n2. **语音交互场景下的 ASR 噪声校正与上下文偏置 (ASR Error Recovery)**\n   * **双端协同**：在语音对话系统（SDS）中，追问往往由 ASR（自动语音识别）错误触发。工程上采用 **N-best 假设重排** 与 **上下文偏置（Contextual Biasing）** 相结合的策略。\n   * **检索增强**：通过全局-局部对比检索模型（如扩展的 GLCLAP）从大词表或领域术语库中匹配热词（Hotwords），将其作为提示或深层引导（Deep Biasing）注入 LLM-ASR 框架，利用思维链（CoT）分阶段迭代纠错，降低专有名词识别错误率。\n3. **强化学习（RL）对齐训练**\n   * 利用**不确定性加权的 GRPO（Generative Rejection-Based Policy Optimization）** 或信息增益奖励（Information Gain Reward）进行策略微调。将“是否需要调用工具（When2Call）”与“是否需要发起澄清”纳入统一的奖励函数。\n\n---\n\n### 三、 数据与基准表现 (Data & Benchmarks Performance)\n\n* **SAGE-Agent 表现**：在复杂模糊任务上，相比传统强 Prompting 和通用不确定性基准，其任务覆盖率（Coverage）提升了 **7% 至 39%**，同时将不必要的澄清追问轮次减少了 **1.5 到 2.7 倍**。\n* **RL 训练增益**：通过不确定性引导的奖励建模，在 3B 和 7B 的轻量级模型上，工具调用时机准确率（When2Call Accuracy）从原先的 ~36.5% 大幅跃升至 **62.9% - 65.2%**。\n* **语音纠错表现**：在结合上下文与 LLM 修正机制后，特定垂直领域（如家居、烹饪、学术讲座 named entities）的召回率与 F1 值提升了 **16% - 34%**，相对词错误率（WER/CER）显著下降。\n\n---\n\n### 四、 争议、痛点与不同视角 (Controversies & Perspectives)\n\n1. **“过度追问（Over-clarification）”与“盲目自信（Overconfidence）”的权衡**\n   * **激进派（偏向执",
+      "sources": [
+        {
+          "title": "arxiv.org",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHdPoQFaUwp46phcz1-Y7N8-p_8lAnn8o9hLRSq_bR-975qNM_06AEtXTBliwakdNpoWY7jkUjpJD9aAaTkLBo48Brv5p3fDhTlxe77FqvZ2juRlzevcA==",
+          "via": "google_search"
+        },
+        {
+          "title": "roboticscenter.ai",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGAf2tC3K58c9y5lASSYSvNhxpOF21aY716v_yCbfiwdoB2EAn0LoL5oQo1KVcb4SSlN8jhFlIpTfoY6zSPlNkjrPcTDan-ouO2RqLhNaJeJgnA575f8kMlj8mpFUoYYieDGUlNpI3xAZ49ARmauZYv-CEECop2sxdPO3yHwIlMWWhEPI1_8VfrquBZHz9206oT6M1A5inpx6vsQFrxM2pH9viwwMUApxh3Ciat",
+          "via": "google_search"
+        },
+        {
+          "title": "arxiv.org",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFkWkNDBGYHcLXt_d2igYWaylBl9gxQeRfxWKjretyzQ4JSwjG93_tbrrLtX5w_Pp58Q2D2vdQxLT8HqkFPgLDki4fy9NXxQBOT7awgNYjM1_3sKDDJAd1BDA==",
+          "via": "google_search"
+        },
+        {
+          "title": "aclanthology.org",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFJrvDSz4QfMpA5ZHfaLNKDx08hu5WC7SVtf5DVdulxwiGs7Rze6-ivvZZ1YKtLjUxYZS0_WoBNdPjIp6bVx8PQR3HZwLtHeRgOwZtwHOdoCSXTpomBMZ67HI_ybwzUcubqQ_EV",
+          "via": "google_search"
+        },
+        {
+          "title": "aclanthology.org",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGQXaMxsiKFgHR4tPKAB1eoTLgYVJBNQcMwSba4kz5qc2OBvyJBniGe66cCRxK5UycEwUwZLBWtggkew7wO_EvqJ0EC5fxdDRyUKKBNa4Z9_Uc2bOWBfeCzHAFdfo5KSuRoNOWWWvAu",
+          "via": "google_search"
+        },
+        {
+          "title": "semanticscholar.org",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEUblT8H8Ls0aH3Kej9FxfJDy9_G6NrN0FUXYOeywnAdAWtFG10ts2Cqnd_ShJ9m0wBXiN9PzCFmvwyaXjKKBfRwSmsDX7p3ELSLxYySglUXlyBhbk3tBQ74RUAFy_YstZYTTdJkqqIfCWf4xXHmr7cp-shAdquZkg9ZOlb5Kp3zjAzaENlvEyAzjt5bBlWNinlQxgfEkDue3DxePNQ5yxzQFJP8-O2YJ7uEsZWOYG1vFPR2a6THQyyHhRIvDirXLI=",
+          "via": "google_search"
+        },
+        {
+          "title": "arxiv.org",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEPVpwTqg2bp_E0Z9OWEerxy5BSoqb27t6RQWScEQ8yUGmAF26fEW3FdCaNJv86Wl1aB_ZO5mzYQ4HTt7hOe4iusmtawEh820OPSAB0gGakFl5oCWc18w8Keg==",
+          "via": "google_search"
+        },
+        {
+          "title": "arxiv.org",
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGjIy30OCbNltyrnnoEXjO-IdhGZ1_T897NiK6uFderW-B_NUG8iGLjrqzMkYfFFFHsUNdMG4HdLiaJUpaxvYB8VwDkOtd7hvb3C9xCtWgw92ESqJYwkkAiDQ==",
+          "via": "google_search"
+        }
+      ]
+    },
+    {
+      "stage": "draft",
+      "title": "主笔初稿 · 没听清之后该怎么追问：Agent 从问答切入执行时的噪声消歧与澄清策略",
+      "timestamp": "2026-12-20 22:34 (UTC+8)",
+      "modelSpec": "google/gemini-4-neon",
+      "modelName": "Gemini 4 Neon",
+      "thinkingLevel": "high",
+      "summary": "以虚构实验室恒温烘箱助手为例，拆解问答切入执行时转写失真引发的动作空间坍缩，提出召回与风控分离的三档澄清框架及对照评测方法。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "该议题涉及实质性架构权衡与争议：在澄清提问中主动暴露高影响执行工具虽能提高意图召回并减少修复轮次，却会引入自动化偏置与诱导误确认风险；同时，级联 ASR 传递 N-best/置信度与端到端语音模型的误差特征不同，需要异构模型审稿检验决策边界与反例。"
+      }
+    },
+    {
+      "stage": "roundtable_review",
+      "title": "圆桌第 1 轮评审 · GPT-6.2-Sol",
+      "timestamp": "2026-12-20 22:35 (UTC+8)",
+      "modelSpec": "openai/gpt-6.2-sol",
+      "modelName": "GPT-6.2-Sol",
+      "thinkingLevel": "high",
+      "round": 1,
+      "review": {
+        "summary": "保留「想做什么」与「现在是否可以执行」的区分，这是稿件最有价值的主张，也与已有文章讨论的相对指代、查询条件继承不同。但目前把一句问偏了的追问当作内部候选被剪枝的证据，又在确认句里把咨询范围的中点变成待执行参数。建议主线收紧为：候选留存、澄清措辞、执行授权是三道不同的决策，各有不同的失败证据。",
+        "blindSpots": [
+          "外部只见助手提出了计时，不能判断它未召回启动、召回后未展示，还是被工具路由过滤。把「标量锚定」「低风险偏置」降为待验证假设；没有可记录的候选接口就报告可观测行为，不声称读到了模型的内部推断。",
+          "120℃与 30–40 分钟是咨询答复，35 分钟连用户填写的值都不是；两条追问却把它说成可承接的设定。动作、参数来源和授权应分开记录。设备离线或联锁未满足不推翻启动意图；只有在该意图已经明确时才把阻断条件作为答复主线。",
+          "三档路由将动作置信度、参数完整性和授权搅在一起。不确定性至少区分没有听清、听清但语义可多解、听清且意图明确但没有有效授权。确认句可以增加证据，也可能改变人的回答；不能把一个「嗯」既当作模型猜对了的标签，又当作执行授权。"
+        ],
+        "counterArguments": [
+          "如果用户只是在继续咨询，个性化热词和工具列表可能把普通句子推向指令；N-best 也可能全漏掉正确动词。保留「无动作」与「未知」，并比较无偏置和上下文偏置，尤其看否定词与动作动词，而非只看设备词。",
+          "候选接近不等于适合并列给选项。如果启动缺乏独立证据，列出它会制造暗示；如果可信信息只剩讨论对象，按主题请求复述合理，不该算作漏召回。示例中的「没听清您的操作指令」仍预设对方下过命令，宜改成「刚才那句没听清，请再说一遍」。",
+          "可撤销也不自动支持默认执行：写入可能已触发通知或下游流程。反过来，意图清楚且已有有效授权的动作未必需要再澄清；对要求联锁或独立授权通道的操作，语音确认不能替代前置条件。删掉末尾「只有……才能」的普遍性断言。"
+        ],
+        "concreteAdditions": [
+          "用同一个虚构片段示范顺序：先问「你是想启动设备、设提醒，还是继续问设置？」仅在这些选项都有上下文依据时使用；若用户明确选择启动，再问具体时长，不补写 35 分钟；按设备策略核验授权和前置状态。可用一张三行表列出「证据充分但待授权／少数可信意图未分／证据不足」各自的问法与停止条件。",
+          "评测可用同批音频对照干净转写、1-best、N-best（有／无偏置），固定下游策略；再固定候选输入，比较开放复述、对比分流与带参确认，保持执行门控不变。配对覆盖启动、提醒、继续咨询或旁白、明确取消；独立交叉设置设备可执行性。端到端方案除非能控制其余差异，否则只报告整系统差异。",
+          "把候选召回率（真实动作在结构化候选内）与选项呈现率分报；把无授权执行和有授权但选错动作或参数分报。用事前标注意图、随机分配问法和选项顺序，在模拟环境测不该确认却确认的比例；另报门控未拦下的误执行。有效修复轮次须同时报固定轮次内的修复率、放弃率，避免只数成功会话。",
+          "删减「常见失效」「失效机制叠加」「单轮即可」等超出证据的句子；用「追问只剩计时」替代重复的「动作空间坍缩」。压缩文献综述，把篇幅让给参数来源、开放复述的正当性和对照设计。"
+        ],
+        "factualChecks": [
+          "资料包只给了搜索摘要及重定向，不能据此核实 SAGE-Agent、ClarifyBench、论文编号与指标的对应，也不足以支持「首个」或普遍性能结论。找不到可核对的原文、实验设定、分母和表格时，删除 7%–39%、1.5–2.7 倍、36.5% 至 62.9%–65.2%、16%–34% 等数字；不能把词汇级指标当作动作级召回的证据。",
+          "EVPI 通常是获得完美信息的价值上界，不能直接等同于问一句的价值。若要保留决策论，写成「按可能回答及误听概率，估计提问可减少的决策损失，再扣除追问成本」；它更接近有噪观测的期望样本信息价值。POMDP 归属待查原文，引用时不要把资料包中相邻概念都归给同一论文。",
+          "N-best 排名或分数不是校准后的意图概率，且并非所有接口提供分段置信度。端到端音频输入也不保证利用韵律或缺乏热词控制，视接口与模型而定。ASR 误听属于观测问题，不能直接等同于模型自身的不确定性；确认题的顺从效应可列作待测假设，不必笼统归因为自动化偏置。"
+        ]
+      }
+    },
+    {
+      "stage": "roundtable_synthesize",
+      "title": "圆桌综合修订终稿 · 没听清之后该怎么追问：Agent 从问答切入执行时的消歧与澄清边界",
+      "timestamp": "2026-12-20 22:36 (UTC+8)",
+      "modelSpec": "google/gemini-4-neon",
+      "modelName": "Gemini 4 Neon",
+      "thinkingLevel": "high",
+      "summary": "以虚构实验室恒温烘箱助手为例，拆解问答切入执行时转写噪声下的候选留存、澄清措辞与执行授权三道边界，给出参数来源治理与对照评测设计。"
+    }
+  ],
+  "slug": "agent-2026-12-20-agent-noisy-transition-clarification"
+}
