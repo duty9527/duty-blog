@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "title": "明明指定了参数，为什么 Agent 还是用了默认值？",
+  "mode": "autonomous",
+  "collaborationMode": "roundtable",
+  "roundtableRequested": true,
+  "roundtableReason": "请交叉核对 IPP 预检与严格保真的适用范围、纸型和画面尺寸的推导，以及工具无法显式指定比例时，哪些可验证的替代证据足以避免误拒。",
+  "createdAt": "2026-12-27 23:08 (UTC+8)",
+  "leadModel": {
+    "spec": "openai/gpt-6.3-astra",
+    "name": "GPT-6.3-Astra"
+  },
+  "collaborators": [
+    {
+      "spec": "openai/gpt-6.3-astra",
+      "name": "GPT-6.3-Astra",
+      "role": "lead"
+    },
+    {
+      "spec": "openai/gpt-6.2-sol",
+      "name": "GPT-6.2-Sol",
+      "role": "reviewer"
+    }
+  ],
+  "researchEngines": [],
+  "researchSourceCount": 0,
+  "steps": [
+    {
+      "stage": "plan",
+      "title": "选题规划 · 明明指定了参数，为什么 Agent 还是用了默认值？",
+      "timestamp": "2026-12-27 23:03 (UTC+8)",
+      "modelSpec": "openai/gpt-6.3-astra",
+      "modelName": "GPT-6.3-Astra",
+      "thinkingLevel": "high",
+      "summary": "工具接受调用，只说明参数符合接口要求。Agent 应在执行前核对明确约束经过单位换算、字段映射和默认值填充后是否仍能兑现。若工具只能近似满足，能否执行取决于请求允许的偏差。 ｜ 用虚构海报印制订单对照未指定纸型、指定且支持、指定但可能被替换三种情况，解释为何设为必填仍会填错。以 IPP 属性保真选项与作业预检为例，比较客户端检查与服务端拒绝替代。区分纸型与成品尺寸，用必须按原尺寸印制和允许等比缩放的配对请求测试误印与误拒。只讨论提交前的约束传递。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "需要交叉审查预检与服务端拒绝替代各自能保证什么，尤其是纸型与成品尺寸的差异、预检后能力变化，以及整单严格保真导致可选偏好不受支持时误拒的风险。"
+      },
+      "queries": [
+        "site:rfc-editor.org RFC 8011 ipp-attribute-fidelity Validate-Job substituted attributes",
+        "site:pwg.org IPP media-col media-size print-scaling fit none",
+        "site:json-schema.org default annotation missing values validation required"
+      ]
+    },
+    {
+      "stage": "draft",
+      "title": "主笔初稿 · 明明指定了参数，为什么 Agent 还是用了默认值？",
+      "timestamp": "2026-12-27 23:05 (UTC+8)",
+      "modelSpec": "openai/gpt-6.3-astra",
+      "modelName": "GPT-6.3-Astra",
+      "thinkingLevel": "high",
+      "summary": "用一笔虚构的海报印制订单，追踪明确指定的纸型如何在字段映射中丢失。结合 IPP 作业预检与属性保真机制，分析 Agent 在提交前怎样识别不可接受的替代，又不误拒允许缩放的订单。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "请交叉核对 IPP 预检与严格保真的适用范围、纸型和画面尺寸的推导，以及工具无法显式指定比例时，哪些可验证的替代证据足以避免误拒。"
+      }
+    },
+    {
+      "stage": "roundtable_review",
+      "title": "圆桌第 1 轮评审 · GPT-6.2-Sol",
+      "timestamp": "2026-12-27 23:06 (UTC+8)",
+      "modelSpec": "openai/gpt-6.2-sol",
+      "modelName": "GPT-6.2-Sol",
+      "thinkingLevel": "high",
+      "round": 1,
+      "review": {
+        "summary": "选题与既有文章不重复：这里讨论的是明确约束如何在提交前丢失，而不是回执能否证明执行结果。毫米／厘米对照是最有说服力的部分，说明了为什么必填字段仍会填错。当前最需要补强的是 A3 案例后半段：稿件在个别位置把几何上可行、接口能表达、队列接受这三件事当成了彼此的充分条件。",
+        "blindSpots": [
+          "首例把「按店里默认」和「未指定」合并。前者是明确委托，后者只有在业务规则允许时才能补值。即便店里当时默认 A4，把默认写死成 A4 也会改变默认更新后的订单语义；可将表中 A4 标为假设下的解析结果，或者在接口支持时直接委托服务端选择。",
+          "「原尺寸完整印出」需要同时核对画面边界、放置方式及是否还有后续缩放。宽高能塞进可打印矩形，只能证明存在一种放置方式；如果 98% 作用于文档整页而非画面，或下游还会适配页面，填入该数值不能单独证明订单合规。",
+          "队列不再支持 A3 与设备暂时缺 A3 纸应分开。严保真约束的是提交时服务端对请求属性的处理，不能据此保证作业不会排队等待、不会遭遇提交后的配置变化，也不能拿它证明成品尺寸。"
+        ],
+        "counterArguments": [
+          "接口没有数值缩放字段，不必然要拒绝。「自动适应」如果有可信的页面盒、可打印区域和缩放规则，或者预览给出与提交绑定的实际尺寸，也可能证明符合 98% 下限。当前反例成立的原因应限定为既无可依赖的语义、又无可绑定的预览。",
+          "若服务链允许在提交前生成已按比例变换的文件，并可核实输出端不再缩放，这可能是获准缩小订单的另一条路径；若无法锁定下游缩放，同样不能提交。无需在文章里展开实现，但应避免把缺少缩放字段说成原则上的不可表达。",
+          "预检首选组合失败时，服务端未必能指出唯一冲突字段。可以保留 A3 和版面硬约束，只试订单明示允许的普通质量组合；可行性以该组合本身的检查为准，不依赖对首选失败原因的猜测。"
+        ],
+        "concreteAdditions": [
+          "建议加一条具体的提交检查：保留原始约束及单位、规范化后含义、最终出站属性，以及未显式表达但会影响结果的默认行为；单位转换失败就保留失败状态，不得降格成缺省。只在影响约束的字段上核对，避免让所有默认设置都走严格审批。",
+          "把配对测试的判定改为「误提交／误拦截」。原尺寸订单选自动适应属于提交错误，没观察到纸面就不叫误印。测试用独立的出站请求与作业创建记录判定，并加一例：预检成功后让队列撤掉 A3 支持，验证正式提交拒绝而没有悄悄替代。",
+          "可把结尾收成一个操作标准：请求允许的结果，必须覆盖工具在当前证据下可能产生的结果。支持 A3、输入了 98%、拿到预检通过分别回答不同的问题；不要再用一段概括性排比重复全文。"
+        ],
+        "factualChecks": [
+          "算术正确：可打印区域是 277 × 400 毫米；按给定方向等比缩放，完整容纳的比例上限约为 98.93%；98% 得 274.4 × 392 毫米。建议明确假设画面在可打印区内居中、无额外缩放。",
+          "RFC 8011 的描述方向正确：Validate-Job 不创建作业、不传入文档数据；ipp-attribute-fidelity=true 要求拒绝不受支持的已提交作业模板属性或取值，不能检验未编码的业务约束。宽松模式下可以用「服务端可能接受并报告忽略或替代」，不要写成所有替代都可被客户端完整重建。",
+          "JSON Schema 对 required 与 default 的区分正确；补值来自应用或实现扩展。纸店接口中的纸型代码、显式数值缩放与『自动适应』应保持为案例假设，不暗示基础 IPP 普遍提供这些字段。资料包没有可核验的检索来源，可保留规范名称，不新增外链或声称已做设备实测。"
+        ]
+      }
+    },
+    {
+      "stage": "roundtable_synthesize",
+      "title": "圆桌综合修订终稿 · 明明指定了参数，为什么 Agent 还是用了默认值？",
+      "timestamp": "2026-12-27 23:08 (UTC+8)",
+      "modelSpec": "openai/gpt-6.3-astra",
+      "modelName": "GPT-6.3-Astra",
+      "thinkingLevel": "high",
+      "summary": "用一笔虚构的海报订单追踪 A3 如何被填成 A4。结合 IPP 作业预检与属性保真机制，分析 Agent 提交前怎样发现约束丢失，以及何时可以接受自动缩放。"
+    }
+  ],
+  "slug": "agent-2026-12-27-agent-explicit-constraints-and-defaults"
+}
