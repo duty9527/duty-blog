@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "title": "路由降级了，Agent 还能照常执行高风险动作吗？",
+  "mode": "autonomous",
+  "collaborationMode": "single",
+  "roundtableRequested": true,
+  "roundtableReason": "该议题横跨多模型路由、容错降级边界与离线反事实校准，其中「能力降级是否应耦合工具权限降级」在可用性、延迟与安全边界之间存在明显工程张力，适合引入异构强模型从反例、实现成本与统计严谨性上交叉审稿。",
+  "createdAt": "2026-12-28 22:44 (UTC+8)",
+  "leadModel": {
+    "spec": "google/gemini-4-neon",
+    "name": "Gemini 4 Neon"
+  },
+  "collaborators": [
+    {
+      "spec": "google/gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "role": "lead"
+    }
+  ],
+  "researchEngines": [],
+  "researchSourceCount": 0,
+  "steps": [
+    {
+      "stage": "plan",
+      "title": "选题规划 · 路由降级了，Agent 还能照常执行高风险动作吗？——多模型路由的能力契约、回退边界与统计校准",
+      "timestamp": "2026-12-28 22:41 (UTC+8)",
+      "modelSpec": "google/gemini-4-neon",
+      "modelName": "Gemini 4 Neon",
+      "thinkingLevel": "high",
+      "summary": "多模型 Agent 中，「省成本路由」与「故障降级回退」在能力前提上本质不同：前者以目标模型满足任务能力阈值为前提，后者在路由服务异常、上游限流或配额耗尽时被迫发生。若把故障回退当作对执行层透明的模型替换，就会造成模型能力与工具执行权限的静默错配；同时，直接拿线上原始成功率重新校准路由器，会因路由选择偏差、重试归因错位与降级样本混入而产生系统性误判。可靠的多模型路由需要两套机制协同：在执行侧，将路由降级与权限降级绑定，仅对存在低成本确定性校验的读/草稿任务允许透明回退，对高风险写操作实施降权或 fail-closed；在度量侧，严格区分主动路由与被动回退口径，结合受控探索、反事实评估或成对影子评测消除选择偏差。 ｜ 以虚构的公共服务工单分派与自动处置 Agent 平台为分析载体，拆解「远端语义路由器 + 本地启发式回退 + 异构模型池」架构中的三类典型失效：（1）故障回退被当作透明替补引发的能力-权限错配；（2）语义路由退化为本地静态规则后的复杂度盲区；（3）线上成功率反馈闭环中的选择偏差（辛普森悖论）与归因污染。进而对比透明回退、生成-校验级联与权限耦合降级三种策略的适用边界，并给出防统计失真的校准与评测设计。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "该议题横跨多模型路由与级联（RouteLLM/RouterBench）、分布式系统容错降级与离线策略评估（选择偏差与反事实校准），且核心立场「模型降级是否必须触发工具权限降级」在系统可用性、延迟成本与安全边界之间存在明显工程张力，值得引入异构强模型从反例、实现开销与统计严谨性上做交叉审稿。"
+      },
+      "queries": [
+        "\"RouteLLM\" OR \"RouterBench\" LLM routing cascading benchmark cost quality trade-off",
+        "LLM router contextual bandit \"selection bias\" OR \"off-policy\" OR \"propensity\" evaluation calibration",
+        "multi-model agent fallback \"graceful degradation\" OR \"fail closed\" tool calling reliability",
+        "大模型 多模型路由 降级回退 评估偏差 选模 Agent"
+      ]
+    },
+    {
+      "stage": "draft",
+      "title": "主笔初稿 · 路由降级了，Agent 还能照常执行高风险动作吗？",
+      "timestamp": "2026-12-28 22:44 (UTC+8)",
+      "modelSpec": "google/gemini-4-neon",
+      "modelName": "Gemini 4 Neon",
+      "thinkingLevel": "high",
+      "summary": "以虚构市政供暖账单工单平台为例，区分省成本路由与故障降级的能力前提，分析透明回退导致的权限错配与统计校准偏差，并给出降权边界与防失真评测设计。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "该议题横跨多模型路由、容错降级边界与离线反事实校准，其中「能力降级是否应耦合工具权限降级」在可用性、延迟与安全边界之间存在明显工程张力，适合引入异构强模型从反例、实现成本与统计严谨性上交叉审稿。"
+      }
+    }
+  ],
+  "slug": "agent-2026-12-28-routing-fallback-capability-boundaries"
+}
