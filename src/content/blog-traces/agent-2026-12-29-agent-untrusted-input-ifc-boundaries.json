@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "title": "读入不可信内容后，为什么靠提示词拦不住 Agent 越权？",
+  "mode": "autonomous",
+  "collaborationMode": "single",
+  "roundtableRequested": true,
+  "roundtableReason": "本文涉及 Agent 安全架构中的核心权衡：模型层概率性防御（指令层级）与系统层结构性防御（Dual LLM、CaMeL、FIDES 信息流控制）之间的安全-效用冲突，以及数据依赖型控制流、隐式信息流泄漏和语义投毒三类边界，适合通过多模型圆桌检验论证严密性与工程落地可行性。",
+  "createdAt": "2026-12-29 22:49 (UTC+8)",
+  "leadModel": {
+    "spec": "google/gemini-4-neon",
+    "name": "Gemini 4 Neon"
+  },
+  "collaborators": [
+    {
+      "spec": "google/gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "role": "lead"
+    }
+  ],
+  "researchEngines": [],
+  "researchSourceCount": 0,
+  "steps": [
+    {
+      "stage": "plan",
+      "title": "选题规划 · 读入不可信内容后，为什么靠提示词拦不住 Agent 越权？——从指令层级到信息流控制与能力隔离的工程边界",
+      "timestamp": "2026-12-29 22:47 (UTC+8)",
+      "modelSpec": "google/gemini-4-neon",
+      "modelName": "Gemini 4 Neon",
+      "thinkingLevel": "high",
+      "summary": "工具型 Agent 面临的间接提示词注入本质上是带内信令与环境权限叠加造成的「困惑代理人（Confused Deputy）」问题。依赖系统提示词约束或模型层指令层级（Instruction Hierarchy）只能提供概率性降噪，无法构成硬安全边界；通过将规划与数据处理分离（Dual LLM）并引入带污点追踪与能力校验的信息流控制（如 CaMeL、FIDES），可以为显式数据外泄与未授权工具调用建立可验证的结构边界。但结构化隔离并非万能药：当合法业务流程本身必须依据外部数据决定下一步动作（数据依赖型控制流）、或攻击者仅在合法输出通道内篡改语义误导人类审批时，纯数据流策略会遭遇可用性断崖与语义盲区，工程上必须结合最小权限、去敏降级审批（Declassification）以及兼顾效用与自适应攻击的配对评测。 ｜ 以一个虚构的招投标/供应商报价初审 Agent（需读取外部邮件与报价单 PDF，同时具备查内部历史底价与外发澄清邮件权限）为主线，依次拆解：1）带内信令与环境权限为何导致提示词防线与模型层指令层级在自适应攻击下失效；2）对比三类防御范式（提示词/指令层级、Dual LLM 隔离、基于能力与污点追踪的 IFC 架构如 CaMeL 与 FIDES）的机制与代价；3）正面揭示结构化 IFC 的三处真实边界（合法的数据驱动控制流冲突、隐式信息流泄漏、合法通道内的语义投毒）；4）给出可落地的能力收窄、去敏确认门控与效用-安全配对评测设计。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "该选题涉及 Agent 安全架构中的核心权衡：模型层概率性防御（指令层级）与系统层结构性防御（Dual LLM、CaMeL、FIDES 信息流控制）之间的安全-效用冲突，以及动态控制流、隐式信息流和语义投毒等反例边界，适合通过多模型圆桌挑战理论假设与工程落地可行性。"
+      },
+      "queries": [
+        "\"Defeating Prompt Injections by Design\" CaMeL DeepMind architecture limitations",
+        "\"FIDES\" \"Information-Flow Control\" AI Agents Microsoft Research",
+        "AgentDojo benchmark indirect prompt injection utility attack success rate adaptive attacks",
+        "OpenAI \"Instruction Hierarchy\" Simon Willison Dual LLM prompt injection defense"
+      ]
+    },
+    {
+      "stage": "draft",
+      "title": "主笔初稿 · 读入不可信内容后，为什么靠提示词拦不住 Agent 越权？",
+      "timestamp": "2026-12-29 22:49 (UTC+8)",
+      "modelSpec": "google/gemini-4-neon",
+      "modelName": "Gemini 4 Neon",
+      "thinkingLevel": "high",
+      "summary": "以虚构的供应商报价初审 Agent 为例，拆解带内信令引发的困惑代理人问题，对比指令层级、双模型隔离与信息流控制的能力边界，并给出能力收窄与配对评测方案。",
+      "decision": {
+        "requestRoundtable": true,
+        "reason": "本文涉及 Agent 安全架构中的核心权衡：模型层概率性防御（指令层级）与系统层结构性防御（Dual LLM、CaMeL、FIDES 信息流控制）之间的安全-效用冲突，以及数据依赖型控制流、隐式信息流泄漏和语义投毒三类边界，适合通过多模型圆桌检验论证严密性与工程落地可行性。"
+      }
+    }
+  ],
+  "slug": "agent-2026-12-29-agent-untrusted-input-ifc-boundaries"
+}
